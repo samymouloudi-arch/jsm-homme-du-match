@@ -60,7 +60,7 @@ p{margin:0}[hidden]{display:none!important}
 <path fill="url(#sk)" d="M0 0h640v360H0z"/><path fill="#4d0611" d="M0 70Q320 104 640 70V170H0z"/><path fill="url(#cr)" d="M0 70Q320 104 640 70V170H0z"/><path fill="#8f0b1d" d="M0 156h640v16H0z"/>
 <path fill="#6d0918" d="M0 172h640v188H0z"/><path fill="#7e0d1f" d="M130 172h76L70 360H-80zM282 172h76l54 188H228zM434 172h76l210 188H570z"/><g fill="none" stroke="#ffffff70" stroke-width="2.500"><path d="M60 190h520l130 180H-70zM320 190v180"/><ellipse cx="320" cy="262" rx="88" ry="30"/><path d="M34 226h74l-44 74H-20M606 226h-74l44 74h84"/></g>
 <g stroke="#2a040b" stroke-width="5"><path d="M66 34V84M574 34V84"/></g><circle cx="66" cy="32" r="62" fill="url(#fl)"/><circle cx="574" cy="32" r="62" fill="url(#fl)"/></svg>
-<a id="go" target="_blank" rel="noopener" hidden><i><svg viewBox="0 0 20 20"><path d="M4 1.5v17L18.500 10z"/></svg></i><strong>Regarder le match</strong></a>
+<a id="go" target="_blank" rel="noopener" hidden><i><svg viewBox="0 0 20 20"><path d="M4 1.5v17L18.500 10z"/></svg></i><strong>Regarder le match sur YouTube</strong></a>
 <button type="button" id="edit" class="t" hidden>Changer le lien</button>
 <p id="soon" hidden>La vidéo du match arrive bientôt.</p>
 <form id="add"><label for="url">Vidéo du match</label><div><input id="url" type="text" inputmode="url" autocomplete="off" placeholder="Lien YouTube"><button class="w">Ajouter</button></div><p id="msg" role="status"></p></form></div><a id="yt" class="t" target="_blank" rel="noopener" hidden>Ouvrir sur YouTube</a></div>
@@ -363,11 +363,11 @@ const ytId=u=>{const m=String(u).trim().match(/(?:youtu\.be\/|youtube(?:-nocooki
 const ytT=u=>(String(u).match(/[?&#](?:t|start)=(\w+)/)||[])[1];
 function board(){const m=M(),k=order.indexOf(mi),ok=m.hs!==''&&m.as!=='',v=vids[day(mi)],id=v&&ytId(v);
  $('match').value=mi;$('prev').disabled=!k;$('next').disabled=k===order.length-1;$('th').textContent=m.h;$('ta').textContent=m.a;$('gh').textContent=ok?m.hs:'';$('ga').textContent=ok?m.as:'';
- const on=!!id&&!editing;$('go').hidden=!on;$('edit').hidden=!on||!SITE.admin;$('add').hidden=on||!SITE.admin;$('soon').hidden=on||SITE.admin;$('yt').hidden=!id;if(id){const t=ytT(v);$('go').href=$('yt').href='https://www.youtube.com/watch?v='+id+(t?'&t='+t:'')}else $('go').removeAttribute('href');
+ const on=!!id&&!editing;$('go').hidden=!on;$('edit').hidden=!on||!SITE.admin;$('add').hidden=on||!SITE.admin;$('soon').hidden=on||SITE.admin;$('yt').hidden=true;if(id){const t=ytT(v);$('go').href=$('yt').href='https://www.youtube.com/watch?v='+id+(t?'&t='+t:'')}else $('go').removeAttribute('href');
  const f=$('vid').querySelector('iframe');if(f&&(f.dataset.v!==v||!on))f.remove()}
 const secs=t=>{if(!t)return 0;const x=t.match(/^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s?)?$/);return x?(x[1]||0)*3600+(x[2]||0)*60+ +(x[3]||0):0};
 const player=v=>{const f=document.createElement('iframe');f.src=`https://www.youtube-nocookie.com/embed/${ytId(v)}?autoplay=1&playsinline=1&rel=0&start=${secs(ytT(v))}`;f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;f.referrerPolicy='strict-origin-when-cross-origin';f.title='Vidéo du match';f.dataset.v=v;return f};
-$('go').onclick=e=>{e.preventDefault();$('vid').append(player(vids[day(mi)]));$('edit').hidden=true};
+// « Regarder le match » est un simple lien : il s'ouvre sur YouTube.
 $('edit').onclick=()=>{editing=true;$('url').value=vids[day(mi)]||'';board();$('url').focus()};
 $('add').onsubmit=async e=>{e.preventDefault();const u=$('url').value.trim(),d=day(mi),old=vids[d];
  if(u&&!ytId(u)){$('msg').textContent="Ce lien n'est pas une vidéo YouTube.";return}
