@@ -132,7 +132,7 @@ p{margin:0}[hidden]{display:none!important}
 <section id="bal" class="band"><header><div><h2 id="bt">Vote pour l'homme du match</h2><p id="end"></p></div><p id="hint" role="status">Aucun vote pour ce match.</p></header>
 <div id="sl"><p id="how"></p><div><button type="button" class="ar" id="la" aria-label="Joueurs précédents"><svg viewBox="0 0 20 20"><path d="M13 2 5 10l8 8"/></svg></button><button type="button" class="ar" id="ra" aria-label="Joueurs suivants"><svg viewBox="0 0 20 20"><path d="m7 2 8 8-8 8"/></svg></button></div></div>
 <ul id="list"></ul>
-<div id="act"><button class="t" type="button" id="all" aria-expanded="false">Voir tous les joueurs</button><button class="t" type="button" id="undo">Annuler mon vote</button><button class="t" type="button" id="reset">Remettre à zéro</button><p id="state">Connexion au vote…</p></div></section>
+<div id="act"><button class="t" type="button" id="all" aria-expanded="false">Voir tous les joueurs</button><button class="t" type="button" id="undo">Annuler mon vote</button><button class="t" type="button" id="reset">Remettre à zéro</button><button class="t" type="button" id="son" aria-pressed="true">Musique activée</button><p id="state">Connexion au vote…</p></div></section>
 <style>
 #pal2{background:var(--card)}#pal2 header{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:4px 24px;margin-bottom:14px}
 #pn,#pe{color:var(--mut)}
@@ -205,10 +205,10 @@ body.pp #joueur{display:block}body.pp main>section:not(#joueur),body.pp #cal{dis
 #px div{padding:14px 8px 14px 0}#px b{display:block;font:900 clamp(48px,6.5vw,80px)/.95 "Saira Extra Condensed",Impact,sans-serif}#px div:last-child b{color:var(--gold)}#px span{font-size:15px;color:#ffd9d6}
 #pv{width:auto;min-width:220px;min-height:54px;padding:0 26px;font-size:19px;border-radius:4px}#pc{margin-top:10px;font-size:16px;color:#ffd9d6}
 #ph2{margin:clamp(30px,5vw,56px) 0 16px}
-@media(max-width:760px){#pg{grid-template-columns:minmax(0,1fr)}#pv{width:100%}}
+#pm{margin-left:16px}@media(max-width:760px){#pm{margin-left:0;margin-top:6px}#pg{grid-template-columns:minmax(0,1fr)}#pv{width:100%}}
 </style>
 <section id="joueur" class="band red"><div id="pb"><button type="button" class="t" id="p0">Retour au vote</button><div><a class="t" id="p1">Précédent</a><a class="t" id="p2">Suivant</a></div></div>
-<div id="pg"><div id="pi"></div><div><h1 id="pt1"></h1><p id="pr"></p><div id="px"></div><button type="button" class="vt" id="pv"></button><p id="pc" role="status"></p></div></div>
+<div id="pg"><div id="pi"></div><div><h1 id="pt1"></h1><p id="pr"></p><div id="px"></div><button type="button" class="vt" id="pv"></button> <button type="button" class="t" id="pm">Écouter sa musique</button><p id="pc" role="status"></p></div></div>
 <h2 id="ph2">Ses highlights</h2><ul id="ps" class="hs"></ul><p id="pe2" class="note"></p></section></main>
 <style>
 #pop{position:fixed;inset:0;z-index:9;overflow:hidden;color:#fff;background:#b20c22;display:grid;place-items:center;text-align:center;cursor:pointer;animation:wipe .35s cubic-bezier(.2,.8,.2,1) both}
@@ -232,7 +232,7 @@ body.pp #joueur{display:block}body.pp main>section:not(#joueur),body.pp #cal{dis
 #list .pick{outline:4px solid var(--gold);outline-offset:-4px}
 </style>
 <div id="send" role="status" hidden><p id="st"></p><button type="button" class="w" id="sc">Copier mon vote</button></div>
-<script src="config.js"></script><script src="site.js"></script>
+<script src="config.js"></script><script src="site.js"></script><script src="musique.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i),J='La JSM';
@@ -434,11 +434,19 @@ function page(all){if(!cur)return;const p=cur,N=nm(p),v=TEAM[p],{w}=crowns(),t=w
  const mineClips=all.filter(([,c])=>c.p===p).sort((a,b)=>b[1].m-a[1].m||a[1].t-b[1].t);fill($('ps'),pageCards,mineClips,true);
  $('pe2').hidden=!!mineClips.length;$('pe2').textContent=`Pas encore de highlight pour ${N.first}.`+(store?" Pour en ajouter un, retourne au vote, choisis le match, puis « Ajouter un clip ».":'')}
 function face(){const box=$('pi');if(AFF[cur]){const i=new Image;i.src=AFF[cur];i.alt=`Affiche de ${cur}`;box.replaceChildren(i)}else box.replaceChildren(shirt(cur))}
-function route(){const h=location.hash.slice(1),p=players.find(x=>slug(x)===h)||null,was0=cur;if(p===cur)return;if(!was0&&p)back=scrollY;cur=p;
+function route(){const h=location.hash.slice(1),p=players.find(x=>slug(x)===h)||null,was0=cur;if(p===cur)return;tais();if(!was0&&p)back=scrollY;cur=p;
  document.querySelectorAll('.hs iframe').forEach(f=>f.remove());document.querySelectorAll('.hs video').forEach(x=>x.pause());
  for(const c of pageCards.values())c.li.remove();pageCards.clear();document.body.classList.toggle('pp',!!p);document.title=p?`${p}, La JSM`:'Homme du match La JSM';
  if(p){const i=players.indexOf(p),L=players.length;$('p1').href='#'+slug(players[(i+L-1)%L]);$('p2').href='#'+slug(players[(i+1)%L]);face();reel();scrollTo(0,0)}else scrollTo(0,back)}
 $('p0').onclick=()=>{location.hash=''};$('pv').onclick=()=>vote(cur);
+// ---- musique : au vote de la personne, jamais pour les votes des autres
+let muet=get('jsm-muet')==='1',finSon=0;
+const son=()=>{$('son').textContent=muet?'Musique coupée':'Musique activée';$('son').setAttribute('aria-pressed',!muet)};son();
+const tais=()=>{clearTimeout(finSon);Musique.stop();$('pm').textContent='Écouter sa musique'};
+const jouer=p=>{tais();let d=0;try{d=Musique.joue(p,NUM[p])}catch{}return d};
+$('son').onclick=()=>{muet=!muet;put('jsm-muet',muet?'1':null);if(muet)tais();son()};
+$('pm').onclick=()=>{if($('pm').textContent==='Arrêter la musique')return tais();const d=jouer(cur);if(d){$('pm').textContent='Arrêter la musique';finSon=setTimeout(tais,d*1000+300)}};
+document.addEventListener('visibilitychange',()=>document.hidden&&tais());
 addEventListener('hashchange',route);
 function fill(box0,cards,now,season){
  for(const[id,c]of cards)if(!now.some(([k])=>k===id)){c.li.remove();cards.delete(id)}
@@ -504,9 +512,9 @@ function palm(){const{w,done}=crowns();
 async function push(id,n=0){if(!db||guest()||!own.has(id))return;const v=own.get(id);
  try{await db.doc('votes/'+id).set(v);if(own.has(id)){remote.set(id,{...v,mine:true});own.delete(id);keep()}show()}
  catch(e){if(['closed','invalid','full'].includes(e?.code)){own.delete(id);keep();show();$('state').textContent=e.code==='closed'?'Le vote est fermé, ton vote n\'a pas été compté.':"Ton vote n'a pas été accepté.";return}if(n<30)setTimeout(()=>push(id,n+1),Math.min(15000,2000*(n+1))*(1+Math.random()));show()}}
-function vote(p){if(closed()||early())return show();const m=day(mi),old=mineOf();if(old&&old[1].p===p)return pop(p,tally().n[p]);
+function vote(p){if(closed()||early())return show();const m=day(mi),old=mineOf();if(old&&old[1].p===p)return pop(p,tally().n[p],true);
  for(const[k,v]of[...own])if(v.m===m)own.delete(k);for(const[k,v]of[...remote])if(v.mine&&v.m===m)remote.delete(k);
- const id=Date.now().toString(36)+Math.random().toString(36).slice(2,8).padEnd(6,'0');own.set(id,{m,p,t:Date.now(),mine:true});keep();seen.add(id);show();pop(p,tally().n[p]);push(id)}
+ const id=Date.now().toString(36)+Math.random().toString(36).slice(2,8).padEnd(6,'0');own.set(id,{m,p,t:Date.now(),mine:true});keep();seen.add(id);show();pop(p,tally().n[p],true);push(id)}
 async function drop(id){const v=remote.get(id);own.delete(id);keep();remote.delete(id);show();if(db&&v)try{await db.doc('votes/'+id).delete(v.m)}catch{remote.set(id,v);show();$('state').textContent="Ce vote n'a pas pu être retiré."}}
 // rangée à glisser, ou tous les joueurs d'un coup
 const L=$('list'),ends=()=>{$('la').disabled=L.scrollLeft<8;$('ra').disabled=L.scrollLeft+L.clientWidth>L.scrollWidth-8};
@@ -544,15 +552,15 @@ const seen=new Set;let first=true;
 
 // ---- animation du vote
 const line=[];let on=false;
-function pop(p,n){line.push([p,n]);if(!on)next()}
-function next(){const it=line.shift();if(!it){on=false;return}on=true;const[p,n]=it,N=nm(p),o=document.createElement('div');o.id='pop';
+function pop(p,n,moi){line.push([p,n,moi]);if(!on)next()}
+function next(){const it=line.shift();if(!it){on=false;return}on=true;const[p,n,moi]=it,dur=moi&&!muet?jouer(p):0,N=nm(p),o=document.createElement('div');o.id='pop';
  const box=document.createElement('div'),a=document.createElement('p'),e=document.createElement('em');
  a.textContent=N.last;a.style.fontSize=Math.min(fit(N.last,900,innerWidth*.92,2000),innerHeight*.42)+'px';
  const own1=aff(p);if(own1)o.classList.add('aff');const src=own1||(photos[p]?.cut?photos[p].c:shirt(p)),im=document.createElement('canvas');im.width=src.width;im.height=src.height;im.getContext('2d').drawImage(src,0,0);
  e.textContent=n?`+1 pour ${N.first}, ${n} vote${n>1?'s':''}`:`Ton choix : ${N.first}`;box.append(a,im,e);
  if(!matchMedia('(prefers-reduced-motion:reduce)').matches)for(let i=0;i<46;i++){const s=document.createElement('s');s.style.cssText=`left:${Math.random()*100}%;background:${['#fff','#ff8a94','#5c0613'][i%3]};--x:${Math.random()*160-80}px;--r:${Math.random()*1400-700}deg;animation-delay:${.2+Math.random()*.7}s`;o.append(s)}
  o.append(box);document.body.append(o);$('live').textContent=n?`Vote pour ${p}. ${n} vote${n>1?'s':''}.`:`Ton choix : ${p}.`;
- let done=false;const end=()=>{if(done)return;done=true;clearTimeout(t);o.classList.add('out');setTimeout(()=>{o.remove();next()},290)};const t=setTimeout(end,line.length?1700:2700);setTimeout(()=>o.onclick=end,350)}
+ let done=false;const end=()=>{if(done)return;done=true;clearTimeout(t);if(dur)tais();o.classList.add('out');setTimeout(()=>{o.remove();next()},290)};const t=setTimeout(end,dur?Math.min(8000,dur*1000-500):line.length?1700:2700);setTimeout(()=>o.onclick=end,350)}
 addEventListener('keydown',e=>{if(e.key==='Escape')$('pop')?.click()});
 
 order.forEach(i=>$('match').append(new Option(matches[i][0],i)));
