@@ -1,7 +1,9 @@
+# Le site vit maintenant sur GitHub Pages. Netlify ne fait que rediriger l'ancienne adresse.
 [build]
   publish = "public"
 
-[[headers]]
-  for = "/*"
-  [headers.values]
-    Cache-Control = "public, max-age=0, must-revalidate"
+[[redirects]]
+  from = "/*"
+  to = "https://samymouloudi-arch.github.io/jsm-homme-du-match/"
+  status = 302
+  force = true
