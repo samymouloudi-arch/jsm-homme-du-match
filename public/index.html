@@ -437,7 +437,7 @@ function tableau(){const R=ligue.rows,k=R.findIndex(r=>r[0]===J),nx=order.find(i
 $('rg').onclick=()=>$('lig').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
 tableau();fetch(API('classement')).then(r=>r.ok?r.json():null).then(d=>{if(d?.rows?.some(r=>r[0]===J)){ligue=d;tableau()}}).catch(()=>{});
 // ---- nos meilleurs : buteurs, passeurs, buts + passes. À égalité : le moins de matchs, puis le plus de buts + passes.
-const PHOTO={'Gabriel Lauture':'joueurs/gabriel-3.webp','Laurent Dulyx':'joueurs/laurent.webp','Yanis Mouazer':'joueurs/yanis.webp','Jonathan Venne':'joueurs/jonathan.webp'}; // images détourées, coupées au torse : {nom: 'joueurs/prenom.webp'}. Sans image : le chandail.
+const PHOTO={'Gabriel Lauture':'joueurs/gabriel-4.webp','Laurent Dulyx':'joueurs/laurent.webp','Yanis Mouazer':'joueurs/yanis.webp','Jonathan Venne':'joueurs/jonathan.webp'}; // images détourées, coupées au torse : {nom: 'joueurs/prenom.webp'}. Sans image : le chandail.
 function meilleurs(){const pl=(n,a)=>`${n} ${a}${n>1?'s':''}`;
  $('nb').replaceChildren(...[['Buteurs',v=>v[1],'but'],['Passeurs',v=>v[2],'passe'],['Buts + passes',v=>v[1]+v[2],'']].map(([t,f,u])=>{
   const val=p=>TEAM[p]?f(TEAM[p]):0,L=players.filter(p=>val(p)>0).sort((a,b)=>val(b)-val(a)||TEAM[a][0]-TEAM[b][0]||TEAM[b][1]+TEAM[b][2]-TEAM[a][1]-TEAM[a][2]);
