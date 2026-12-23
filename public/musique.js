@@ -1,6 +1,6 @@
 // Musique du vote. Chaque joueur a un hymne original joué par le navigateur (tempo, tonalité et mélodie à lui).
 // Pour mettre un vrai morceau : dépose le fichier dans musiques/ et ajoute-le ici, ex. 'Ryan Zidane':'musiques/ryan.mp3'
-const SONS={'Ryan Zidane':'musiques/ryan.mp3','Sebastien Mehalli':'musiques/sebastien.mp3','Midrar Mehalli':'musiques/midrar.mp3','Gabriel Lauture':'musiques/gabriel.mp3'};
+const SONS={'Ryan Zidane':'musiques/ryan.mp3','Simoh Mehalli':'musiques/simoh.mp3','Midrar Mehalli':'musiques/midrar.mp3','Gabriel Lauture':'musiques/gabriel.mp3'};
 // numéro du joueur : [tempo, note de base (Hz), mode, rythme, basse, mélodie en degrés de gamme ('' = silence, 1 case = une croche)]
 const HYMNES={
  1:[112,98,'min',0,[0,0,5,4],[0,'',0,'',4,'',3,2,0,'',0,'',4,'',7,'']],

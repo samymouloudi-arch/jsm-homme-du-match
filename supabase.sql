@@ -15,7 +15,7 @@ alter table jsm.votes enable row level security;   alter table jsm.videos enable
 alter table jsm.clips enable row level security;   alter table jsm.admin enable row level security;
 
 insert into jsm.admin(code) values (substr(replace(gen_random_uuid()::text, '-', ''), 1, 12)) on conflict do nothing;
-insert into jsm.players(p) values ('Vicken Sarkissian'),('Ryan Zidane'),('Zaki Mouloudi'),('Nabih El-Helou'),('Sebastien Mehalli'),('Yanis Mouazer'),('Midrar Mehalli'),
+insert into jsm.players(p) values ('Vicken Sarkissian'),('Ryan Zidane'),('Zaki Mouloudi'),('Nabih El-Helou'),('Simoh Mehalli'),('Yanis Mouazer'),('Midrar Mehalli'),
   ('Gabriel Lauture'),('Enzo Scatolin'),('Jonathan Venne'),('Laurent Dulyx'),('Samy Mouloudi'),('Elias Zidane'),('Vincent Toupin') on conflict do nothing;
 -- Fermeture : le lendemain du match à minuit (fin de journée), heure de Montréal ; matchs déjà joués : fin du 22 décembre 2026.
 insert into jsm.matches(m, closes, hs, as_)

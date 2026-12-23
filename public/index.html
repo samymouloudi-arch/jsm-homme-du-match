@@ -237,7 +237,7 @@ body.pp #joueur{display:block}body.pp main>section:not(#joueur),body.pp #cal{dis
 {
 const $=i=>document.getElementById(i),J='La JSM';
 // nom : [matchs, buts, passes] cette saison (vdmsl.com). null : pas encore sur le site.
-const TEAM={'Samy Mouloudi':[4,0,0],'Gabriel Lauture':[4,2,1],'Jonathan Venne':[3,2,1],'Laurent Dulyx':[4,1,1],'Yanis Mouazer':[3,1,0],'Ryan Zidane':[4,0,0],'Elias Zidane':[4,0,0],'Sebastien Mehalli':[2,0,0],'Midrar Mehalli':null,'Zaki Mouloudi':[3,0,0],'Nabih El-Helou':[0,0,0],'Enzo Scatolin':[2,0,0],'Vincent Toupin':[2,0,0],'Vicken Sarkissian':[3,0,0]};
+const TEAM={'Samy Mouloudi':[4,0,0],'Gabriel Lauture':[4,2,1],'Jonathan Venne':[3,2,1],'Laurent Dulyx':[4,1,1],'Yanis Mouazer':[3,1,0],'Ryan Zidane':[4,0,0],'Elias Zidane':[4,0,0],'Simoh Mehalli':[2,0,0],'Midrar Mehalli':null,'Zaki Mouloudi':[3,0,0],'Nabih El-Helou':[0,0,0],'Enzo Scatolin':[2,0,0],'Vincent Toupin':[2,0,0],'Vicken Sarkissian':[3,0,0]};
 // date, domicile, extérieur, buts dom., buts ext.
 const matches=[['21 décembre 2026','Unathletico Montreal',J],['14 décembre 2026',J,'Broccoli FC',0,3],['7 décembre 2026','Recreation ES',J,4,2],['23 novembre 2026',J,'Shawarma Academy',3,3],['2 novembre 2026','Leverkussy',J,5,1],
 ['4 janvier 2027','The Academy',J],['11 janvier 2027',J,'Nerds FC'],['18 janvier 2027',J,'Dandelions'],['25 janvier 2027','Pipers FC',J],['1er février 2027','CF Tranquille',J],['8 février 2027','Alayama FC',J],['15 février 2027',J,'Flash FC'],['22 février 2027','FC Atlas',J],['1er mars 2027',J,'Condors FC'],['15 mars 2027','Sabalero',J]];
@@ -248,7 +248,7 @@ const LAY={perso:'Affiche du joueur',geant:'Nom géant',cadre:'Cadre',fiche:'Ban
 const PAL={rouge:{n:'Rouge',bg:'#b20c22',band:'#c9182f',ink:'#fff',tit:'#ffd9d6',foot:'#fff',fi:'#9a0a1c'},
 blanc:{n:'Blanc',bg:'#fff',band:'#f3dedc',ink:'#b20c22',tit:'#3a070d',foot:'#b20c22',fi:'#fff'},
 nuit:{n:'Nuit',bg:'#26040a',band:'#4a0812',ink:'#fff',tit:'#f0475a',foot:'#c9182f',fi:'#fff'}};
-const NUM={'Vicken Sarkissian':1,'Samy Mouloudi':22,'Ryan Zidane':5,'Midrar Mehalli':10,'Sebastien Mehalli':8,'Laurent Dulyx':19,'Gabriel Lauture':11,'Nabih El-Helou':7,'Zaki Mouloudi':6,'Enzo Scatolin':12,'Vincent Toupin':56,'Yanis Mouazer':9,'Jonathan Venne':13,'Elias Zidane':27}; // numéros ; sans numéro : JSM
+const NUM={'Vicken Sarkissian':1,'Samy Mouloudi':22,'Ryan Zidane':5,'Midrar Mehalli':10,'Simoh Mehalli':8,'Laurent Dulyx':19,'Gabriel Lauture':11,'Nabih El-Helou':7,'Zaki Mouloudi':6,'Enzo Scatolin':12,'Vincent Toupin':56,'Yanis Mouazer':9,'Jonathan Venne':13,'Elias Zidane':27}; // numéros ; sans numéro : JSM
 const players=Object.keys(TEAM).sort((a,b)=>(NUM[a]||999)-(NUM[b]||999)); // par numéro
 const GK='Vicken Sarkissian'; // gardien : chandail jaune
 const MOIS='janvier février mars avril mai juin juillet août septembre octobre novembre décembre'.split(' ');
