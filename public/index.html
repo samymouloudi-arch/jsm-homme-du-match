@@ -181,7 +181,11 @@ p{margin:0}[hidden]{display:none!important}
 #nb li:nth-child(2) .ph{height:76px}#nb li:nth-child(3) .ph{height:68px}
 #nb .d{padding-bottom:9px}#nb strong{display:block;font:900 27px/.98 "Saira Extra Condensed",Impact,sans-serif}#nb a:hover strong{text-decoration:underline;text-underline-offset:4px}
 #nb small{display:block;font-size:14px;line-height:1.25;color:var(--mut);margin-top:3px}#nb b{font:900 46px/1 "Saira Extra Condensed",Impact,sans-serif;padding:0 4px 5px}
-@media(max-width:960px){#nb{grid-template-columns:minmax(0,1fr);gap:34px}#nb ol{max-width:460px}}
+#nb ul{list-style:none;margin:16px 0 0;padding:0}#nb ul li,#nb ul li:nth-child(n){margin:0}
+#nb ul a{grid-template-columns:22px 34px minmax(0,1fr) auto;align-items:center;gap:10px;padding:3px 4px 3px 0;min-height:44px;border-bottom:1px solid light-dark(#e6cac8,#54212d)}
+#nb ul i,#nb ul li:nth-child(n) i{font-size:22px;line-height:1;min-width:0}#nb ul .ph,#nb ul li:nth-child(n) .ph{height:34px}
+#nb ul strong{font-size:21px;font-weight:700}#nb ul b{font-size:26px;padding:0}#nb ul .z b{color:var(--mut)}
+@media(max-width:960px){#nb ul{max-width:460px}#nb{grid-template-columns:minmax(0,1fr);gap:34px}#nb ol{max-width:460px}}
 </style>
 <section id="nos" class="band"><h2>Nos meilleurs joueurs</h2><p>À égalité, celui qui a joué le moins de matchs passe devant.</p><div id="nb"></div></section>
 <style>
@@ -432,11 +436,14 @@ tableau();fetch('/.netlify/functions/classement').then(r=>r.ok?r.json():null).th
 const PHOTO={}; // images détourées (PNG transparent) : {nom: 'joueurs/prenom.png'}. Sans image : le chandail.
 function meilleurs(){const pl=(n,a)=>`${n} ${a}${n>1?'s':''}`;
  $('nb').replaceChildren(...[['Buteurs',v=>v[1],'but'],['Passeurs',v=>v[2],'passe'],['Buts + passes',v=>v[1]+v[2],'']].map(([t,f,u])=>{
-  const L=players.filter(p=>TEAM[p]&&f(TEAM[p])>0).sort((a,b)=>f(TEAM[b])-f(TEAM[a])||TEAM[a][0]-TEAM[b][0]||TEAM[b][1]+TEAM[b][2]-TEAM[a][1]-TEAM[a][2]).slice(0,3),box=document.createElement('div'),h=document.createElement('h3'),ol=document.createElement('ol');h.textContent=t;
-  ol.append(...L.map((p,k)=>{const v=TEAM[p],n=f(v),rk=document.createElement('i'),l=document.createElement('span'),li=document.createElement('li'),a=document.createElement('a'),ph=document.createElement('span'),d=document.createElement('span'),s=document.createElement('strong'),m=document.createElement('small'),b=document.createElement('b');
-   rk.textContent=k+1;l.className='l';d.className='d';a.href='#'+slug(p);ph.className='ph';let im;if(PHOTO[p]){im=new Image;im.src=PHOTO[p];im.alt=''}else{im=document.createElement('canvas');im.width=im.height=240;im.getContext('2d').drawImage(shirt(p),0,0,240,240)}ph.append(im);
-   s.append(p.split(' ')[0],document.createElement('br'),p.slice(p.indexOf(' ')+1));m.textContent=u?`en ${pl(v[0],'match')}`:`${pl(v[1],'but')}, ${pl(v[2],'passe')}`;b.textContent=n;b.setAttribute('aria-label',u?pl(n,u):`${n} au total`);d.append(s,m);l.append(ph,d,b);a.append(rk,l);li.append(a);return li}));
-  if(!L.length){const e=document.createElement('p');e.textContent='Personne pour le moment.';box.append(h,e)}else box.append(h,ol);return box}))}
+  const val=p=>TEAM[p]?f(TEAM[p]):0,L=players.filter(p=>val(p)>0).sort((a,b)=>val(b)-val(a)||TEAM[a][0]-TEAM[b][0]||TEAM[b][1]+TEAM[b][2]-TEAM[a][1]-TEAM[a][2]),all=[...L,...players.filter(p=>!val(p))];
+  const el=(t,c,...k)=>{const e=document.createElement(t);if(c)e.className=c;e.append(...k);return e};
+  const img=p=>{let im;if(PHOTO[p]){im=new Image;im.src=PHOTO[p];im.alt=''}else{im=document.createElement('canvas');im.width=im.height=240;im.getContext('2d').drawImage(shirt(p),0,0,240,240)}return el('span','ph',im)};
+  const tot=p=>{const e=el('b','',val(p)+'');e.setAttribute('aria-label',u?pl(val(p),u):`${val(p)} au total`);return e},lien=(p,...k)=>{const e=el('a','',...k);e.href='#'+slug(p);return e};
+  const n=Math.min(3,L.length),box=el('div','',el('h3','',t));
+  box.append(el('ol','',...all.slice(0,n).map((p,k)=>{const v=TEAM[p];return el('li','',lien(p,el('i','',k+1+''),el('span','l',img(p),el('span','d',el('strong','',p.split(' ')[0],el('br'),p.slice(p.indexOf(' ')+1)),el('small','',u?`en ${pl(v[0],'match')}`:`${pl(v[1],'but')}, ${pl(v[2],'passe')}`)),tot(p))))})),
+   el('ul','',...all.slice(n).map((p,k)=>el('li',val(p)?'':'z',lien(p,el('i','',val(p)?n+k+1+'':''),img(p),el('strong','',p),tot(p))))));
+  return box}))}
 // ---- menu défilant des matchs
 let shown=null;const tiles={};
 function menu(){const nx=order.find(i=>opens(i)>Date.now());
