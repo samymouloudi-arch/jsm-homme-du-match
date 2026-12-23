@@ -498,7 +498,7 @@ function badges(p){const v=TEAM[p]||[0,0,0],[m,b,a]=v,t=order.filter(i=>{if(Date
  const pal=(L,x,val)=>L.map(([nom,o])=>({nom,ok:val>=o,c:o,f:s(o-val,x),x}));
  const suites=[pal([['Premier but',1],['3 buts',3],['5 buts',5],['10 buts',10]],'but',b),pal([['Première passe',1],['3 passes',3],['5 passes',5],['10 passes',10]],'passe',a),pal([['Homme du match',1],['3 fois homme du match',3],['5 fois homme du match',5]],'vote gagné',t),pal([['Premier match',1],['5 matchs',5],['10 matchs',10],['15 matchs',15]],'match',m)];
  const rang=(f,x)=>{const k=classer(f).indexOf(p);return k>=0&&k<3?[{nom:k?`${k+1}e ${x}`:'Meilleur '+x,ok:true,c:k+1,or:METAL[k]}]:[]};
- const sp=[...TRIPLES[p]?[{nom:TRIPLES[p]>1?`${TRIPLES[p]} triplés`:'Triplé',ok:true,c:'3×',or:true}]:[],...rang(q=>q[1],'buteur'),...rang(q=>q[2],'passeur'),...tot>=3&&m>=tot?[{nom:'Présent à tous les matchs',ok:true,c:'✓',or:true}]:[]];
+ const sp=[...TRIPLES[p]?[{nom:TRIPLES[p]>1?`${TRIPLES[p]} triplés`:'Triplé',ok:true,c:'3×',or:true}]:[],...rang(q=>q[1],'buteur'),...rang(q=>q[2],'passeur'),...rang(q=>q[1]+q[2],'en buts + passes').map(x=>({...x,nom:x.nom.replace('Meilleur','1er')})),...tot>=3&&m>=tot?[{nom:'Présent à tous les matchs',ok:true,c:'✓',or:true}]:[]];
  return{eus:[...sp,...suites.flatMap(L=>L.filter(x=>x.ok))],next:(TEAM[p]?suites:[suites[2]]).map(L=>L.find(x=>!x.ok)).filter(Boolean)}}
 function medailles(p){const{eus,next}=badges(p),li=(x,c)=>{const l=document.createElement('li'),b=document.createElement('b'),s=document.createElement('strong');l.className=c;b.textContent=x.c;b.setAttribute('aria-hidden','true');s.textContent=x.nom;l.append(b,s);if(!x.ok){const e=document.createElement('small');e.textContent=x.f.replace('vote gagnés','votes gagnés');l.append(e)}return l};
  $('bh').textContent=eus.length?`Ses badges (${eus.length})`:'Ses badges';$('be').replaceChildren(...eus.map(x=>li(x,x.or===true?'or':x.or||'')));$('bn').replaceChildren(...next.map(x=>li(x,'no')));$('be').hidden=!eus.length}
@@ -512,7 +512,7 @@ function meilleurs(){const pl=(n,a)=>`${n} ${a}${n>1?'s':''}`;
   const img=p=>{let im;if(PHOTO[p]){im=new Image;im.src=PHOTO[p];im.alt='';}else{im=document.createElement('canvas');im.width=im.height=240;im.getContext('2d').drawImage(shirt(p),0,0,240,240)}return el('span','ph',im)};
   const tot=p=>{const e=el('b','',val(p)+'');e.setAttribute('aria-label',u?pl(val(p),u):`${val(p)} au total`);return e},lien=(p,...k)=>{const e=el('a','',...k);e.href='#'+slug(p);return e};
   const n=Math.min(3,L.length),box=el('div','',el('h3','',t));
-  box.append(el('ol','',...L.slice(0,n).map((p,k)=>{const v=TEAM[p];return el('li','',lien(p,el('i','',k+1+''),el('span','l',img(p),el('span','d',el('strong','',p.split(' ')[0],el('br'),p.slice(p.indexOf(' ')+1)),el('small','',u?`en ${pl(v[0],'match')}`:`${pl(v[1],'but')}, ${pl(v[2],'passe')}`)),(e=>{if(u)e.className='med '+METAL[k];return e})(tot(p)))))})),
+  box.append(el('ol','',...L.slice(0,n).map((p,k)=>{const v=TEAM[p];return el('li','',lien(p,el('i','',k+1+''),el('span','l',img(p),el('span','d',el('strong','',p.split(' ')[0],el('br'),p.slice(p.indexOf(' ')+1)),el('small','',u?`en ${pl(v[0],'match')}`:`${pl(v[1],'but')}, ${pl(v[2],'passe')}`)),(e=>{e.className='med '+METAL[k];return e})(tot(p)))))})),
    el('ul','',...L.slice(n).map((p,k)=>el('li','',lien(p,el('i','',n+k+1+''),img(p),el('strong','',p),tot(p))))));
   if(!L.length)box.append(el('p','','Personne pour le moment.'));return box}))}
 // ---- menu défilant des matchs
