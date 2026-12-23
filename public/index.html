@@ -184,6 +184,7 @@ p{margin:0}[hidden]{display:none!important}
 #nb small{display:block;font-size:14px;line-height:1.25;color:var(--mut);margin-top:3px}#nb b{font:900 46px/1 "Saira Extra Condensed",Impact,sans-serif;padding:0 4px 5px}
 #nb ul{list-style:none;margin:16px 0 0;padding:0}#nb ul li,#nb ul li:nth-child(n){margin:0}
 #nb ul a{grid-template-columns:22px 34px minmax(0,1fr) auto;align-items:center;gap:10px;padding:3px 4px 3px 0;min-height:44px;border-bottom:1px solid light-dark(#e6cac8,#54212d)}
+#nb ul a:has(img){grid-template-columns:22px 54px minmax(0,1fr) auto}#nb ul a:has(img) .ph{height:42px!important}
 #nb ul i,#nb ul li:nth-child(n) i{font-size:22px;line-height:1;min-width:0}#nb ul .ph,#nb ul li:nth-child(n) .ph{height:34px}
 #nb ul strong{font-size:21px;font-weight:700}#nb ul b{font-size:26px;padding:0}
 @media(max-width:960px){#nb ul{max-width:460px}#nb{grid-template-columns:minmax(0,1fr);gap:34px}#nb ol{max-width:460px}}
@@ -434,7 +435,7 @@ function tableau(){const R=ligue.rows,k=R.findIndex(r=>r[0]===J),nx=order.find(i
 $('rg').onclick=()=>$('lig').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
 tableau();fetch('/.netlify/functions/classement').then(r=>r.ok?r.json():null).then(d=>{if(d?.rows?.some(r=>r[0]===J)){ligue=d;tableau()}}).catch(()=>{});
 // ---- nos meilleurs : buteurs, passeurs, buts + passes. À égalité : le moins de matchs, puis le plus de buts + passes.
-const PHOTO={'Gabriel Lauture':'joueurs/gabriel.webp'}; // images détourées, coupées au torse : {nom: 'joueurs/prenom.webp'}. Sans image : le chandail.
+const PHOTO={'Gabriel Lauture':'joueurs/gabriel.webp','Laurent Dulyx':'joueurs/laurent.webp','Yanis Mouazer':'joueurs/yanis.webp','Jonathan Venne':'joueurs/jonathan.webp'}; // images détourées, coupées au torse : {nom: 'joueurs/prenom.webp'}. Sans image : le chandail.
 function meilleurs(){const pl=(n,a)=>`${n} ${a}${n>1?'s':''}`;
  $('nb').replaceChildren(...[['Buteurs',v=>v[1],'but'],['Passeurs',v=>v[2],'passe'],['Buts + passes',v=>v[1]+v[2],'']].map(([t,f,u])=>{
   const val=p=>TEAM[p]?f(TEAM[p]):0,L=players.filter(p=>val(p)>0).sort((a,b)=>val(b)-val(a)||TEAM[a][0]-TEAM[b][0]||TEAM[b][1]+TEAM[b][2]-TEAM[a][1]-TEAM[a][2]);
