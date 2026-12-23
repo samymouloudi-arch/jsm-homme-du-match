@@ -179,6 +179,7 @@ p{margin:0}[hidden]{display:none!important}
 #nb .l{display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:10px;align-items:end;border-bottom:4px solid light-dark(#c4122a,#ff5d70)}
 #nb .ph{height:86px;display:flex;align-items:end;justify-content:center;overflow:hidden}#nb .ph>*{display:block;width:100%;height:100%;object-fit:contain;object-position:50% 100%}
 #nb li:nth-child(2) .ph{height:76px}#nb li:nth-child(3) .ph{height:68px}
+#nb .l:has(img){grid-template-columns:clamp(98px,8.6vw,112px) minmax(0,1fr) auto}
 #nb .d{padding-bottom:9px}#nb strong{display:block;font:900 27px/.98 "Saira Extra Condensed",Impact,sans-serif}#nb a:hover strong{text-decoration:underline;text-underline-offset:4px}
 #nb small{display:block;font-size:14px;line-height:1.25;color:var(--mut);margin-top:3px}#nb b{font:900 46px/1 "Saira Extra Condensed",Impact,sans-serif;padding:0 4px 5px}
 #nb ul{list-style:none;margin:16px 0 0;padding:0}#nb ul li,#nb ul li:nth-child(n){margin:0}
@@ -433,7 +434,7 @@ function tableau(){const R=ligue.rows,k=R.findIndex(r=>r[0]===J),nx=order.find(i
 $('rg').onclick=()=>$('lig').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
 tableau();fetch('/.netlify/functions/classement').then(r=>r.ok?r.json():null).then(d=>{if(d?.rows?.some(r=>r[0]===J)){ligue=d;tableau()}}).catch(()=>{});
 // ---- nos meilleurs : buteurs, passeurs, buts + passes. À égalité : le moins de matchs, puis le plus de buts + passes.
-const PHOTO={}; // images détourées (PNG transparent) : {nom: 'joueurs/prenom.png'}. Sans image : le chandail.
+const PHOTO={'Gabriel Lauture':'joueurs/gabriel.webp'}; // images détourées, coupées au torse : {nom: 'joueurs/prenom.webp'}. Sans image : le chandail.
 function meilleurs(){const pl=(n,a)=>`${n} ${a}${n>1?'s':''}`;
  $('nb').replaceChildren(...[['Buteurs',v=>v[1],'but'],['Passeurs',v=>v[2],'passe'],['Buts + passes',v=>v[1]+v[2],'']].map(([t,f,u])=>{
   const val=p=>TEAM[p]?f(TEAM[p]):0,L=players.filter(p=>val(p)>0).sort((a,b)=>val(b)-val(a)||TEAM[a][0]-TEAM[b][0]||TEAM[b][1]+TEAM[b][2]-TEAM[a][1]-TEAM[a][2]);
