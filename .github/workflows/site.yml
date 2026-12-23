@@ -27,3 +27,9 @@ jobs:
           path: public
       - id: d
         uses: actions/deploy-pages@v4
+        continue-on-error: true
+      # GitHub ne voit pas toujours le fichier tout de suite : deuxième essai après une pause
+      - if: steps.d.outcome == 'failure'
+        run: sleep 30
+      - if: steps.d.outcome == 'failure'
+        uses: actions/deploy-pages@v4
