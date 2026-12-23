@@ -297,8 +297,10 @@ const TEAM={'Samy Mouloudi':[4,0,0],'Gabriel Lauture':[4,2,1],'Jonathan Venne':[
 const matches=[['21 décembre 2026','Unathletico Montreal',J],['14 décembre 2026',J,'Broccoli FC',0,3],['7 décembre 2026','Recreation ES',J,4,2],['23 novembre 2026',J,'Shawarma Academy',3,3],['2 novembre 2026','Leverkussy',J,5,1],
 ['4 janvier 2027','The Academy',J],['11 janvier 2027',J,'Nerds FC'],['18 janvier 2027',J,'Dandelions'],['25 janvier 2027','Pipers FC',J],['1er février 2027','CF Tranquille',J],['8 février 2027','Alayama FC',J],['15 février 2027',J,'Flash FC'],['22 février 2027','FC Atlas',J],['1er mars 2027',J,'Condors FC'],['15 mars 2027','Sabalero',J]];
 const AFF={'Midrar Mehalli':'affiches/midrar.jpg','Ryan Zidane':'affiches/ryan.jpg','Elias Zidane':'affiches/elias-2.jpg','Gabriel Lauture':'affiches/gabriel.jpg'};
+// affiche différente quand le joueur est homme du match (sa page garde celle d'AFF)
+const GAGNANT={'Midrar Mehalli':'affiches/midrar-gagnant.jpg'};
 // affiches montrées en entier (nom écrit en bas) : [couleur du fond, couleur du titre]
-const ENTIER={'Elias Zidane':['#a30d14','#ffffff'],'Gabriel Lauture':['#96061a','#ffffff']}; // affiches faites pour un joueur : {nom: fichier}
+const ENTIER={'Midrar Mehalli':['#fcf4e3','#e3000f'],'Elias Zidane':['#a30d14','#ffffff'],'Gabriel Lauture':['#96061a','#ffffff']}; // affiches faites pour un joueur : {nom: fichier}
 const affs={};const aff=p=>affs[p]||null;
 const lay=()=>S.lay==='perso'?(aff(who)?'perso':'fiche'):S.lay;
 const LAY={perso:'Affiche du joueur',geant:'Nom géant',cadre:'Cadre',fiche:'Bandeau'},FMT={'1350':'Publication 4:5','1920':'Story 9:16','1080':'Carré'};
@@ -719,7 +721,7 @@ $('dl').onclick=async()=>{const b=$('dl');b.disabled=true;draw();
  catch{$('dn').textContent=("L'image n'a pas été enregistrée. Tu peux réessayer.")}finally{b.disabled=false}};
 
 show();draw();route();
-for(const p in AFF){const i=new Image;i.onload=()=>{affs[p]=i;sync();paint()};i.src=AFF[p]}
+for(const p in AFF){const i=new Image;i.onload=()=>{affs[p]=i;sync();paint()};i.src=GAGNANT[p]||AFF[p]}
 const all=()=>{kits();palm();meilleurs();adversaire();paint();if(cur)face()};kits();
 // stats à jour (netlify/functions/stats.mjs) ; TEAM sert de copie de secours. La ligue écrit encore Sebastien pour Simoh.
 const cle=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim(),NOMS=Object.fromEntries(players.map(p=>[cle(p),p]));NOMS['sebastien mehalli']='Simoh Mehalli';
