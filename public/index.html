@@ -423,6 +423,8 @@ setInterval(clock,1000);
 let vids={},editing=false;try{vids=JSON.parse(get('jsm-vids')||'{}')}catch{}
 const ytId=u=>{const m=String(u).trim().match(/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:\S*&)?v=|live\/|shorts\/|embed\/))([\w-]{11})/);return m&&m[1]};
 const ytT=u=>(String(u).match(/[?&#](?:t|start)=(\w+)/)||[])[1];
+// données de la ligue : fichiers préparés par GitHub (.github/workflows/site.yml), ou fonctions Netlify
+const API=n=>location.hostname.endsWith('.netlify.app')?'/.netlify/functions/'+n:`donnees/${n}.json`;
 // ---- classement de la ligue : [équipe, MJ, V, N, D, BP, BC, Pts], dans l'ordre de vdmsl.com
 // Copie de secours ; la version à jour vient de netlify/functions/classement.mjs
 let ligue={le:'2026-12-23T17:30:00Z',rows:[['Sabalero',7,7,0,0,43,27,21],['Leverkussy',6,6,0,0,32,10,18],['Alayama FC',7,5,1,1,25,20,16],['The Academy',6,4,0,2,31,19,12],['Broccoli FC',4,4,0,0,17,7,12],['Shawarma Academy',6,3,1,2,26,16,10],['Condors FC',6,3,1,2,15,16,10],['Pipers FC',5,3,0,2,23,12,9],['Dandelions',5,2,0,3,18,19,6],['Flash FC',7,2,0,5,19,25,6],['FC Atlas',5,2,0,3,15,21,6],['Recreation ES',7,2,0,5,15,26,6],['Nerds FC',6,1,0,5,21,26,3],[J,4,0,1,3,6,15,1],['Unathletico Montreal',6,0,0,6,12,32,0],['CF Tranquille',5,0,0,5,8,35,0]]};
@@ -433,7 +435,7 @@ function tableau(){const R=ligue.rows,k=R.findIndex(r=>r[0]===J),nx=order.find(i
  const a=document.createElement('a');a.href='https://vdmsl.com/vdmsl-contenders-cup/';a.target='_blank';a.rel='noopener';a.textContent='vdmsl.com';
  $('lw').replaceChildren('VDMSL Contenders Cup. Source : ',a,`, ${new Date(ligue.le).toLocaleDateString('fr-CA',{day:'numeric',month:'long',year:'numeric',timeZone:'America/Toronto'})}.`)}
 $('rg').onclick=()=>$('lig').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
-tableau();fetch('/.netlify/functions/classement').then(r=>r.ok?r.json():null).then(d=>{if(d?.rows?.some(r=>r[0]===J)){ligue=d;tableau()}}).catch(()=>{});
+tableau();fetch(API('classement')).then(r=>r.ok?r.json():null).then(d=>{if(d?.rows?.some(r=>r[0]===J)){ligue=d;tableau()}}).catch(()=>{});
 // ---- nos meilleurs : buteurs, passeurs, buts + passes. À égalité : le moins de matchs, puis le plus de buts + passes.
 const PHOTO={'Gabriel Lauture':'joueurs/gabriel.webp','Laurent Dulyx':'joueurs/laurent.webp','Yanis Mouazer':'joueurs/yanis.webp','Jonathan Venne':'joueurs/jonathan.webp'}; // images détourées, coupées au torse : {nom: 'joueurs/prenom.webp'}. Sans image : le chandail.
 function meilleurs(){const pl=(n,a)=>`${n} ${a}${n>1?'s':''}`;
@@ -675,7 +677,7 @@ for(const p in AFF){const i=new Image;i.onload=()=>{affs[p]=i;sync();paint()};i.
 const all=()=>{kits();palm();meilleurs();paint();if(cur)face()};kits();
 // stats à jour (netlify/functions/stats.mjs) ; TEAM sert de copie de secours. La ligue écrit encore Sebastien pour Simoh.
 const cle=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim(),NOMS=Object.fromEntries(players.map(p=>[cle(p),p]));NOMS['sebastien mehalli']='Simoh Mehalli';
-fetch('/.netlify/functions/stats').then(r=>r.ok?r.json():null).then(d=>{if(!d?.joueurs)return;
+fetch(API('stats')).then(r=>r.ok?r.json():null).then(d=>{if(!d?.joueurs)return;
  for(const[n,v]of Object.entries(d.joueurs)){const p=NOMS[cle(n)];if(p&&Array.isArray(v)&&v.length===3&&v.every(Number.isInteger))TEAM[p]=v}
  for(const[i,m]of matches.entries()){const x=d.scores?.[day(i)];if(x&&x[0]===m[1]&&x[1]===m[2]&&Number.isInteger(x[2])&&Number.isInteger(x[3])){m[3]=x[2];m[4]=x[3]}}
  $('sd').textContent=new Date(d.le).toLocaleDateString('fr-CA',{day:'numeric',month:'long',year:'numeric',timeZone:'America/Toronto'});show();all()}).catch(()=>{});
