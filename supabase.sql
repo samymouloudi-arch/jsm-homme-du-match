@@ -25,6 +25,11 @@ insert into jsm.matches(m, closes, hs, as_)
   on conflict do nothing;
 insert into jsm.videos(m, url) values (20261221, 'https://youtu.be/TUf6t_X4oAg') on conflict do nothing;
 
+-- Ouverture : au début du match, heure de Montréal (vdmsl.com). Vide : déjà ouvert.
+alter table jsm.matches add column if not exists opens timestamptz;
+update jsm.matches k set opens = (to_date(v.m::text, 'YYYYMMDD') + make_interval(hours => v.h)) at time zone 'America/Toronto'
+  from (values (20270104,20),(20270111,21),(20270118,22),(20270125,20),(20270201,22),(20270208,22),(20270215,19),(20270222,23),(20270301,22),(20270315,19)) v(m,h) where k.m = v.m;
+
 create or replace function public.jsm_state(p_voter uuid) returns json language sql stable security definer set search_path = '' as $$
   select json_build_object(
     'votes',   (select coalesce(json_agg(json_build_object('id', id, 'm', m, 'p', p, 't', floor(extract(epoch from t)*1000), 'mine', voter = p_voter) order by t), '[]') from jsm.votes),
@@ -36,7 +41,7 @@ $$;
 create or replace function public.jsm_vote(p_voter uuid, p_id text, p_m int, p_p text) returns void language plpgsql security definer set search_path = '' as $$
 begin
   if p_voter is null or p_id !~ '^[a-z0-9]{8,32}$' or not exists (select 1 from jsm.players where p = p_p) then raise exception 'invalid'; end if;
-  if not exists (select 1 from jsm.matches where m = p_m and closes > now()) then raise exception 'closed'; end if;
+  if not exists (select 1 from jsm.matches where m = p_m and closes > now() and (opens is null or opens <= now())) then raise exception 'closed'; end if;
   if (select count(*) from jsm.votes where m = p_m and voter <> p_voter) >= 200 then raise exception 'full'; end if;
   insert into jsm.votes(m, voter, id, p) values (p_m, p_voter, p_id, p_p)
     on conflict (m, voter) do update set id = excluded.id, p = excluded.p, t = now();

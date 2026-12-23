@@ -27,11 +27,22 @@ p{margin:0}[hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body><main>
 <style>
+#cal{background:#22040a;color:#fff}
+#cl{list-style:none;margin:0;padding:12px max(16px,calc((100vw - 1160px)/2)) 14px;display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding-left:max(16px,calc((100vw - 1160px)/2));scrollbar-width:none;overscroll-behavior-x:contain}#cl::-webkit-scrollbar{display:none}
+#cl li{flex:0 0 172px;scroll-snap-align:start}
+#cl button{width:100%;height:100%;min-height:96px;text-align:left;border:0;border-radius:6px;padding:10px 14px 11px;background:#4a0812;color:#fff;font:600 14px/1.3 Saira,sans-serif;cursor:pointer;display:flex;flex-direction:column}
+#cl button:hover{background:#630d1b}#cl button[aria-current=true]{background:#fff;color:#8f0b1d}
+#cl strong{font:700 23px/1.05 "Saira Extra Condensed",Impact,sans-serif;margin:5px 0 4px}#cl span:last-child{margin-top:auto}
+#cl li:has(.nx){flex-basis:204px}#cl span{white-space:nowrap}
+#cl .nx span:first-child::before{content:"Prochain";background:var(--gold);color:#3a0811;border-radius:3px;padding:1px 6px;margin-right:7px;font-weight:700}
+</style>
+<nav id="cal" aria-label="Matchs"><ul id="cl"></ul></nav>
+<style>
 #top h1{font-size:clamp(24px,2.6vw,30px);font-weight:700;color:#ffd0cd}
 #top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(24px,4vw,56px);align-items:center;position:relative;overflow:hidden;padding-block:clamp(32px,5vw,72px);background:radial-gradient(60% 90% at 0 0,#e4304a99,#0000),radial-gradient(50% 80% at 100% 0,#e4304a80,#0000),linear-gradient(#9c0d21,#5a0613)}
 #top::before{content:"JSM";position:absolute;left:-.04em;bottom:-.2em;font:900 clamp(260px,46vw,620px)/.8 "Saira Extra Condensed",Impact,sans-serif;color:#ffffff0b;pointer-events:none}#top>*{position:relative}
 #nav{display:flex;align-items:center;gap:4px;margin:14px 0 0 -12px}
-#nav button{width:44px;height:44px;border:0;background:none;color:#fff;cursor:pointer;padding:12px}#nav button:disabled{opacity:.3}
+#when{font-size:18px;font-weight:600;margin-top:12px}#nav button{width:44px;height:44px;border:0;background:none;color:#fff;cursor:pointer;padding:12px}#nav button:disabled{opacity:.3}
 #nav svg{display:block;width:20px;height:20px;fill:none;stroke:#fff;stroke-width:3}
 #match{appearance:none;border:0;background:none;color:#fff;font:600 17px Saira,sans-serif;min-height:44px;cursor:pointer;padding:0 4px;text-align:center;max-width:100%}
 #match option{color:#2a070c;background:#fff}
@@ -54,7 +65,7 @@ p{margin:0}[hidden]{display:none!important}
 </style>
 <section id="top" class="band red">
 <div><h1>Homme du match</h1>
-<div id="nav"><button type="button" id="prev" aria-label="Match précédent"><svg viewBox="0 0 20 20"><path d="M13 2 5 10l8 8"/></svg></button><select id="match" aria-label="Match"></select><button type="button" id="next" aria-label="Match suivant"><svg viewBox="0 0 20 20"><path d="m7 2 8 8-8 8"/></svg></button></div>
+<p id="when"></p><div id="nav" hidden><button type="button" id="prev" aria-label="Match précédent"><svg viewBox="0 0 20 20"><path d="M13 2 5 10l8 8"/></svg></button><select id="match" aria-label="Match"></select><button type="button" id="next" aria-label="Match suivant"><svg viewBox="0 0 20 20"><path d="m7 2 8 8-8 8"/></svg></button></div>
 <div id="sb"><div><span id="th"></span><b id="gh"></b></div><div><span id="ta"></span><b id="ga"></b></div></div></div>
 <div><div id="vid"><svg viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="sk" x2="0" y2="1"><stop stop-color="#2a040b"/><stop offset="1" stop-color="#7a0b1c"/></linearGradient><pattern id="cr" width="11" height="9" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.700" fill="#ffffff3d"/><circle cx="8.500" cy="7" r="1.700" fill="#ff8a9440"/></pattern><radialGradient id="fl"><stop stop-color="#fff"/><stop offset=".18" stop-color="#ffe9c4aa"/><stop offset="1" stop-color="#ffe9c400"/></radialGradient></defs>
 <path fill="url(#sk)" d="M0 0h640v360H0z"/><path fill="#4d0611" d="M0 70Q320 104 640 70V170H0z"/><path fill="url(#cr)" d="M0 70Q320 104 640 70V170H0z"/><path fill="#8f0b1d" d="M0 156h640v16H0z"/>
@@ -176,7 +187,7 @@ p{margin:0}[hidden]{display:none!important}
 <p id="at" role="status"></p></section>
 <style>
 #joueur{display:none;min-height:100vh;background:radial-gradient(70% 60% at 20% 0,#c4182f,#0000),linear-gradient(#5a0613,#22040a)}
-body.pp #joueur{display:block}body.pp main>section:not(#joueur){display:none}
+body.pp #joueur{display:block}body.pp main>section:not(#joueur),body.pp #cal{display:none}
 #pb{display:flex;justify-content:space-between;align-items:center;gap:8px 20px;margin-bottom:18px}#pb div{display:flex;gap:22px}
 #pg{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(24px,4vw,60px);align-items:start}
 #pi{border-radius:8px;overflow:hidden;box-shadow:0 18px 40px #2a020899;background:linear-gradient(115deg,#b20c22 55%,#c9182f 55%)}
@@ -236,6 +247,10 @@ const GK='Vicken Sarkissian'; // gardien : chandail jaune
 const MOIS='janvier février mars avril mai juin juillet août septembre octobre novembre décembre'.split(' ');
 const day=i=>{const[d,m,y]=matches[i][0].split(' ');return+y*1e4+(MOIS.indexOf(m)+1)*100+parseInt(d)};
 const now=new Date,TODAY=now.getFullYear()*1e4+(now.getMonth()+1)*100+now.getDate();
+// heure du match (vdmsl.com), heure de Montréal
+const HEURE={20261221:22,20270104:20,20270111:21,20270118:22,20270125:20,20270201:22,20270208:22,20270215:19,20270222:23,20270301:22,20270315:19};
+const opens=i=>{const d=day(i),h=HEURE[d];return h?Date.UTC(d/1e4|0,(d/100|0)%100-1,d%100,h)+(d>=20270314?4:5)*36e5:0};
+const jour=i=>{const d=day(i);return'dimanche lundi mardi mercredi jeudi vendredi samedi'.split(' ')[new Date(Date.UTC(d/1e4|0,(d/100|0)%100-1,d%100)).getUTCDay()]};
 const order=matches.map((_,i)=>i).sort((a,b)=>day(a)-day(b));
 const mk=i=>{const m=matches[i];return{d:m[0],h:m[1],a:m[2],hs:m[3]??'',as:m[4]??''}};
 let S={v:2,edits:{},nums:{},lay:'perso',pal:'rouge',fmt:'1350',title:'Homme du match',pos:{}};
@@ -349,21 +364,31 @@ function sync(){photo=photos[who]||null;$('zoom').value=P0().z;
 // matchs déjà joués : le 22 décembre 2026. Les suivants : le lendemain du match.
 const lastDay=i=>{const d=Math.max(day(i),20261221);return new Date(Date.UTC(d/1e4|0,(d/100|0)%100-1,d%100+1))}; // dernier jour du vote
 const shut=i=>{if(srv(i).closes)return srv(i).closes;const e=lastDay(i);return e.getTime()+864e5+(e>=Date.UTC(2027,2,14)?4:5)*36e5};
-const closed=()=>Date.now()>=shut(mi);let was=null;
+const closed=()=>Date.now()>=shut(mi),early=()=>Date.now()<opens(mi);let was=null,wasEarly=null;
 const mtl=t=>Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'America/Toronto',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'2-digit',hourCycle:'h23'}).formatToParts(t).map(x=>[x.type,x.value]));
 function clock(){const c=closed(),end=shut(mi),m=Math.ceil((end-Date.now())/6e4),x=mtl(end),e=+x.hour||+x.minute?x:mtl(end-6e4),n=mtl(Date.now()),tod=e.day===n.day&&e.month===n.month&&e.year===n.year;
  const left=m>=2880?'':m>=60?`, encore ${Math.floor(m/60)} h ${String(m%60).padStart(2,'0')}`:`, encore ${m} min`;
- const t=c?'Le vote est fermé.':`Fermeture ${tod?'ce soir':`le ${+e.day===1?'1er':+e.day} ${MOIS[e.month-1]}`} à ${+e.hour} h ${e.minute}${left}`;
- if($('end').textContent!==t)$('end').textContent=t;if(was!==null&&was!==c)show()}
+ const y=early(),t=y?`Le vote ouvre le ${matches[mi][0].replace(/ \d+$/,'')} à ${HEURE[day(mi)]} h, au début du match.`:c?'Le vote est fermé.':`Fermeture ${tod?'ce soir':`le ${+e.day===1?'1er':+e.day} ${MOIS[e.month-1]}`} à ${+e.hour} h ${e.minute}${left}`;
+ if($('end').textContent!==t)$('end').textContent=t;if(was!==null&&(was!==c||wasEarly!==y))show()}
 setInterval(clock,1000);
 
 // ---- match affiché et vidéo YouTube (un lien par match)
 let vids={},editing=false;try{vids=JSON.parse(get('jsm-vids')||'{}')}catch{}
 const ytId=u=>{const m=String(u).trim().match(/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:\S*&)?v=|live\/|shorts\/|embed\/))([\w-]{11})/);return m&&m[1]};
 const ytT=u=>(String(u).match(/[?&#](?:t|start)=(\w+)/)||[])[1];
+// ---- menu défilant des matchs
+let shown=null;const tiles={};
+function menu(){const nx=order.find(i=>opens(i)>Date.now());
+ if(!$('cl').firstChild)for(const i of order){const li=document.createElement('li'),b=document.createElement('button');b.type='button';b.append(...['span','strong','span'].map(t=>document.createElement(t)));b.onclick=()=>goto(i);li.append(b);$('cl').append(li);tiles[i]=b}
+ for(const i of order){const b=tiles[i],v=srv(i),m=mk(i),hs=v.hs??m.hs,as=v.as??m.as,h=HEURE[day(i)],[a,t,z]=b.children;
+  a.textContent=`${jour(i).slice(0,3)}. ${matches[i][0].replace(/ \d+$/,'')}`;t.textContent=m.h===J?m.a:m.h;
+  z.textContent=opens(i)>Date.now()?`${h} h, ${m.h===J?'domicile':'extérieur'}`:hs!==''&&as!==''?`${m.h===J?hs:as} – ${m.h===J?as:hs} ${(m.h===J?hs-as:as-hs)>0?'victoire':hs==as?'nulle':'défaite'}`:'Score à venir';
+  b.classList.toggle('nx',i===nx);b.setAttribute('aria-current',i===mi)}
+ if(shown!==mi){const first=shown===null;shown=mi;const e=tiles[mi].parentNode,u=$('cl');requestAnimationFrame(()=>u.scrollTo({left:e.offsetLeft-u.firstChild.offsetLeft,behavior:first?'auto':'smooth'}))}}
 function board(){const m=M(),k=order.indexOf(mi),ok=m.hs!==''&&m.as!=='',v=vids[day(mi)],id=v&&ytId(v);
  $('match').value=mi;$('prev').disabled=!k;$('next').disabled=k===order.length-1;$('th').textContent=m.h;$('ta').textContent=m.a;$('gh').textContent=ok?m.hs:'';$('ga').textContent=ok?m.as:'';
- const on=!!id&&!editing;$('go').hidden=!on;$('edit').hidden=!on||!SITE.admin;$('add').hidden=on||!SITE.admin;$('soon').hidden=on||SITE.admin;$('yt').hidden=true;if(id){const t=ytT(v);$('go').href=$('yt').href='https://www.youtube.com/watch?v='+id+(t?'&t='+t:'')}else $('go').removeAttribute('href');
+ const on=!!id&&!editing;$('go').hidden=!on;$('edit').hidden=!on||!SITE.admin;$('add').hidden=on||!SITE.admin;$('soon').hidden=on||SITE.admin;$('soon').textContent=early()?'La vidéo arrivera après le match.':'La vidéo du match arrive bientôt.';menu();
+ const hr=HEURE[day(mi)],jr=jour(mi);$('when').textContent=`${jr[0].toUpperCase()+jr.slice(1)} ${matches[mi][0]}${hr?`, ${hr} h`:''}`;$('yt').hidden=true;if(id){const t=ytT(v);$('go').href=$('yt').href='https://www.youtube.com/watch?v='+id+(t?'&t='+t:'')}else $('go').removeAttribute('href');
  const f=$('vid').querySelector('iframe');if(f&&(f.dataset.v!==v||!on))f.remove()}
 const secs=t=>{if(!t)return 0;const x=t.match(/^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s?)?$/);return x?(x[1]||0)*3600+(x[2]||0)*60+ +(x[3]||0):0};
 const player=v=>{const f=document.createElement('iframe');f.src=`https://www.youtube-nocookie.com/embed/${ytId(v)}?autoplay=1&playsinline=1&rel=0&start=${secs(ytT(v))}`;f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;f.referrerPolicy='strict-origin-when-cross-origin';f.title='Vidéo du match';f.dataset.v=v;return f};
@@ -418,7 +443,7 @@ function fill(box0,cards,now,season){
    del.textContent='Retirer';let arm=0;del.onclick=async()=>{if(!arm){del.textContent='Retirer pour de bon ?';arm=setTimeout(()=>{arm=0;del.textContent='Retirer'},4000);return}
     clearTimeout(arm);arm=0;del.disabled=true;try{await db.doc('clips/'+id).delete();clips.delete(id);reel();if(v.a)store?.delete(v.a).catch(()=>{})}catch{del.disabled=false;del.textContent='Retirer';n.textContent="Ce clip n'a pas pu être retiré."}};
    cap.append(n,vb,del);li.append(box,cap);c={li,vb,del,who};cards.set(id,c);box0.append(li)}
-  c.vb.hidden=season||!c.who||closed();c.del.hidden=!store}}
+  c.vb.hidden=season||!c.who||closed()||early();c.del.hidden=!store}}
 $('ho').onclick=()=>{const h=$('hp').hidden=!$('hp').hidden;$('ho').setAttribute('aria-expanded',!h);$('ho').textContent=h?'Ajouter un clip':'Fermer'};
 async function addClip(x,m,p){const id=Date.now().toString(36)+Math.random().toString(36).slice(2,8),v={m,p,t:Date.now(),...x};await db.doc('clips/'+id).set(v);clips.set(id,v);reel();$('hm').textContent='Clip ajouté.'}
 $('hf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f||busy||!store||!db)return;const say=t=>$('hm').textContent=t,m=day(mi),p=$('hw').value||null;
@@ -451,13 +476,13 @@ const rows={},vts={},kits=()=>players.forEach(p=>{const x=rows[p].querySelector(
  const f=faces[p].querySelector('canvas').getContext('2d');f.clearRect(0,0,240,206);f.drawImage(shirt(p),0,0,240,240)});
 players.forEach(p=>{const li=document.createElement('li'),b=document.createElement('button'),st=[...(p===GK?['Gardien']:[]),...stats(p).map(x=>x.join('\u00a0'))].join(', ');b.type='button';
  const N=p.split(' ');b.innerHTML=`<strong><u>${N[0]}</u>${N.slice(1).join(' ')}</strong><canvas width="400" height="424"></canvas><span><small>${st||'Pas encore de stats'}</small><b></b></span>`;b.className='lk';b.onclick=()=>open1(p);const vt=document.createElement('button');vt.type='button';vt.className='vt';vt.onclick=()=>vote(p);li.append(b,vt);$('list').append(li);rows[p]=b;vts[p]=vt});
-const voteBtn=(b,p,mine,txt)=>{b.disabled=was;b.classList.toggle('me',p===mine);b.textContent=p===mine?'Ton vote':was?'Vote fermé':txt;b.setAttribute('aria-label',p===mine?`Ton vote : ${p}`:`Voter pour ${p}`)};
-function show(){was=closed();$('bt').textContent=was?'Résultat du vote':'À toi de voter';$('pt').textContent=was?"L'affiche du gagnant":"L'affiche du meneur";clock();const{n,rank}=tally(),max=n[rank[0]]||0,tie=rank.filter(p=>n[p]===max);
+const voteBtn=(b,p,mine,txt)=>{b.disabled=was||wasEarly;b.classList.toggle('me',p===mine);b.textContent=p===mine?'Ton vote':was?'Vote fermé':wasEarly?'Bientôt':txt;b.setAttribute('aria-label',p===mine?`Ton vote : ${p}`:`Voter pour ${p}`)};
+function show(){was=closed();wasEarly=early();$('bt').textContent=wasEarly?'Prochain vote':was?'Résultat du vote':'À toi de voter';$('pt').textContent=was?"L'affiche du gagnant":"L'affiche du meneur";clock();const{n,rank}=tally(),max=n[rank[0]]||0,tie=rank.filter(p=>n[p]===max);
  for(const p of players){const b=rows[p],k=n[p]||0;b.querySelector('b').textContent=k||'';b.classList.toggle('top',k>0&&k===max);b.setAttribute('aria-label',`Voir la page de ${p}, ${k} vote${k>1?'s':''}`)}
  const mv=mineOf(),mine=mv&&mv[1].p;for(const p of players){rows[p].classList.toggle('pick',p===mine);voteBtn(vts[p],p,mine,'Voter')}
  who=rank[0]||null;const tot=votes().length;$('undo').disabled=was||!mine;$('reset').disabled=!tot;
- say(tie.length>1?`Égalité entre ${tie.join(' et ')}. L'affiche montre le premier arrivé à ${max}.`:tot&&was?`${who} est l'homme du match avec ${max} vote${max>1?'s':''} sur ${tot}.`:tot?`${who} mène avec ${max} vote${max>1?'s':''} sur ${tot}.`:mine?`Ton choix : ${mine}.`:'Aucun vote pour ce match.');sendBar();$('reset').hidden=!SITE.admin;$('undo').hidden=!mine;adminForm();
- const wait=mv&&own.has(mv[0]);$('state').textContent=!SITE.ready?"Le site n'est pas encore relié à la base de données.":mode==='wait'?'Connexion au vote…':mode!=='live'?"L'enregistrement ne répond pas pour le moment. Vérifie ta connexion.":wait?"Ton vote s'enregistre, garde la page ouverte.":mine?`Ton vote pour ${mine} est enregistré.${was?'':" Tu peux le changer jusqu'à la fermeture."}`:was?'':'Un vote par téléphone, que tu peux changer.';
+ say(tie.length>1?`Égalité entre ${tie.join(' et ')}. L'affiche montre le premier arrivé à ${max}.`:tot&&was?`${who} est l'homme du match avec ${max} vote${max>1?'s':''} sur ${tot}.`:tot?`${who} mène avec ${max} vote${max>1?'s':''} sur ${tot}.`:mine?`Ton choix : ${mine}.`:wasEarly?'':'Aucun vote pour ce match.');sendBar();$('reset').hidden=!SITE.admin;$('undo').hidden=!mine;adminForm();
+ const wait=mv&&own.has(mv[0]);$('state').textContent=!SITE.ready?"Le site n'est pas encore relié à la base de données.":mode==='wait'?'Connexion au vote…':mode!=='live'?"L'enregistrement ne répond pas pour le moment. Vérifie ta connexion.":wait?"Ton vote s'enregistre, garde la page ouverte.":mine?`Ton vote pour ${mine} est enregistré.${was?'':" Tu peux le changer jusqu'à la fermeture."}`:was||wasEarly?'':'Un vote par téléphone, que tu peux changer.';
  board();reel();palm();sync();paint()}
 function crowns(){ // un titre par match ; en cas d'égalité, chacun des premiers en reçoit un
  const w={};let done=0;for(const i of order){const{n,rank}=tally(day(i));if(!rank.length)continue;done++;for(const p of rank)if(n[p]===n[rank[0]])(w[p]=w[p]||[]).push(matches[i][1]===J?matches[i][2]:matches[i][1])}return{w,done}}
@@ -471,7 +496,7 @@ function palm(){const{w,done}=crowns();
 async function push(id,n=0){if(!db||guest()||!own.has(id))return;const v=own.get(id);
  try{await db.doc('votes/'+id).set(v);if(own.has(id)){remote.set(id,{...v,mine:true});own.delete(id);keep()}show()}
  catch(e){if(['closed','invalid','full'].includes(e?.code)){own.delete(id);keep();show();$('state').textContent=e.code==='closed'?'Le vote est fermé, ton vote n\'a pas été compté.':"Ton vote n'a pas été accepté.";return}if(n<30)setTimeout(()=>push(id,n+1),Math.min(15000,2000*(n+1))*(1+Math.random()));show()}}
-function vote(p){if(closed())return show();const m=day(mi),old=mineOf();if(old&&old[1].p===p)return pop(p,tally().n[p]);
+function vote(p){if(closed()||early())return show();const m=day(mi),old=mineOf();if(old&&old[1].p===p)return pop(p,tally().n[p]);
  for(const[k,v]of[...own])if(v.m===m)own.delete(k);for(const[k,v]of[...remote])if(v.mine&&v.m===m)remote.delete(k);
  const id=Date.now().toString(36)+Math.random().toString(36).slice(2,8).padEnd(6,'0');own.set(id,{m,p,t:Date.now(),mine:true});keep();seen.add(id);show();pop(p,tally().n[p]);push(id)}
 async function drop(id){const v=remote.get(id);own.delete(id);keep();remote.delete(id);show();if(db&&v)try{await db.doc('votes/'+id).delete(v.m)}catch{remote.set(id,v);show();$('state').textContent="Ce vote n'a pas pu être retiré."}}
