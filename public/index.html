@@ -169,6 +169,19 @@ p{margin:0}[hidden]{display:none!important}
 <table id="lt"><thead><tr><th scope="col"><span class="vh">Position</span></th><th scope="col" class="n">Équipe</th><th scope="col"><abbr title="Matchs joués">MJ</abbr></th><th scope="col"><abbr title="Victoires">V</abbr></th><th scope="col"><abbr title="Nulles">N</abbr></th><th scope="col"><abbr title="Défaites">D</abbr></th><th scope="col" class="x"><abbr title="Buts pour">BP</abbr></th><th scope="col" class="x"><abbr title="Buts contre">BC</abbr></th><th scope="col"><abbr title="Différence de buts">Diff</abbr></th><th scope="col"><abbr title="Points">Pts</abbr></th></tr></thead><tbody id="lb"></tbody></table>
 <p id="lw"></p></section>
 <style>
+#nos{background:var(--card)}#nos>p{color:var(--mut);margin-top:6px}
+#nb{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,3vw,40px);margin-top:20px;align-items:start}
+#nb h3{font:700 28px/1 "Saira Extra Condensed",Impact,sans-serif;margin:0 0 10px}#nb ol{list-style:none;margin:0;padding:0}
+#nb a{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 14px 8px 8px;color:inherit;text-decoration:none}
+#nb .ph{height:60px;display:flex;align-items:end;justify-content:center;overflow:hidden}#nb .ph>*{display:block;width:100%;height:100%;object-fit:contain;object-position:50% 100%}
+#nb strong{display:block;font:700 23px/1.05 "Saira Extra Condensed",Impact,sans-serif}#nb a:hover strong{text-decoration:underline;text-underline-offset:4px}
+#nb small{display:block;font-size:14px;color:var(--mut);margin-top:2px}#nb b{font:900 38px/1 "Saira Extra Condensed",Impact,sans-serif}
+#nb .r1{margin-bottom:6px;border-radius:6px;overflow:hidden;background:linear-gradient(100deg,#8f0b1d,#c4122a);color:#fff}
+#nb .r1 a{grid-template-columns:104px minmax(0,1fr) auto;padding:0 16px 0 6px}#nb .r1 .ph{height:112px;padding-top:8px}#nb .r1 strong{font-size:30px;font-weight:900}#nb .r1 small{color:#ffd9d6}#nb .r1 b{font-size:66px;color:var(--gold)}
+@media(max-width:900px){#nb{grid-template-columns:minmax(0,1fr);gap:28px}}
+</style>
+<section id="nos" class="band"><h2>Nos meilleurs joueurs</h2><p>Buts et passes de la saison dans la ligue.</p><div id="nb"></div></section>
+<style>
 #sea{background:linear-gradient(#22040a,#3a0811);color:#fff}
 #who{list-style:none;margin:18px 0 22px;padding:0;display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:6px}
 @media(max-width:1000px){#who{grid-template-columns:repeat(7,minmax(0,1fr))}}@media(max-width:560px){#who{grid-template-columns:repeat(5,minmax(0,1fr))}}
@@ -412,6 +425,15 @@ function tableau(){const R=ligue.rows,k=R.findIndex(r=>r[0]===J),nx=order.find(i
  $('lw').replaceChildren('VDMSL Contenders Cup. Source : ',a,`, ${new Date(ligue.le).toLocaleDateString('fr-CA',{day:'numeric',month:'long',year:'numeric',timeZone:'America/Toronto'})}.`)}
 $('rg').onclick=()=>$('lig').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
 tableau();fetch('/.netlify/functions/classement').then(r=>r.ok?r.json():null).then(d=>{if(d?.rows?.some(r=>r[0]===J)){ligue=d;tableau()}}).catch(()=>{});
+// ---- nos meilleurs : buteurs, passeurs, buts + passes. À égalité, même rang ; le moins de matchs passe devant.
+const PHOTO={}; // images détourées (PNG transparent) : {nom: 'joueurs/prenom.png'}. Sans image : le chandail.
+function meilleurs(){const pl=(n,a)=>`${n} ${a}${n>1?'s':''}`;
+ $('nb').replaceChildren(...[['Buteurs',v=>v[1],'but'],['Passeurs',v=>v[2],'passe'],['Buts + passes',v=>v[1]+v[2],'']].map(([t,f,u])=>{
+  const L=players.filter(p=>TEAM[p]&&f(TEAM[p])>0).sort((a,b)=>f(TEAM[b])-f(TEAM[a])||TEAM[a][0]-TEAM[b][0]).slice(0,5),box=document.createElement('div'),h=document.createElement('h3'),ol=document.createElement('ol');h.textContent=t;
+  ol.append(...L.map(p=>{const v=TEAM[p],n=f(v),rk=1+L.findIndex(q=>f(TEAM[q])===n),li=document.createElement('li'),a=document.createElement('a'),ph=document.createElement('span'),d=document.createElement('span'),s=document.createElement('strong'),m=document.createElement('small'),b=document.createElement('b');
+   li.className='r'+rk;a.href='#'+slug(p);ph.className='ph';let im;if(PHOTO[p]){im=new Image;im.src=PHOTO[p];im.alt=''}else{im=document.createElement('canvas');im.width=im.height=240;im.getContext('2d').drawImage(shirt(p),0,0,240,240)}ph.append(im);
+   s.textContent=p;m.textContent=`${rk}${rk>1?'e':'er'}, ${u?'':`${pl(v[1],'but')}, ${pl(v[2],'passe')}`}${u?`en ${pl(v[0],'match')}`:''}`;b.textContent=n;b.setAttribute('aria-label',u?pl(n,u):`${n} au total`);d.append(s,m);a.append(ph,d,b);li.append(a);return li}));
+  if(!L.length){const e=document.createElement('p');e.textContent='Personne pour le moment.';box.append(h,e)}else box.append(h,ol);return box}))}
 // ---- menu défilant des matchs
 let shown=null;const tiles={};
 function menu(){const nx=order.find(i=>opens(i)>Date.now());
@@ -638,11 +660,12 @@ $('dl').onclick=async()=>{const b=$('dl');b.disabled=true;draw();
 
 show();draw();route();
 for(const p in AFF){const i=new Image;i.onload=()=>{affs[p]=i;sync();paint()};i.src=AFF[p]}
-const all=()=>{kits();palm();paint();if(cur)face()};kits();
+const all=()=>{kits();palm();meilleurs();paint();if(cur)face()};kits();
 // stats à jour (netlify/functions/stats.mjs) ; TEAM sert de copie de secours. La ligue écrit encore Sebastien pour Simoh.
 const cle=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim(),NOMS=Object.fromEntries(players.map(p=>[cle(p),p]));NOMS['sebastien mehalli']='Simoh Mehalli';
 fetch('/.netlify/functions/stats').then(r=>r.ok?r.json():null).then(d=>{if(!d?.joueurs)return;
  for(const[n,v]of Object.entries(d.joueurs)){const p=NOMS[cle(n)];if(p&&Array.isArray(v)&&v.length===3&&v.every(Number.isInteger))TEAM[p]=v}
+ for(const[i,m]of matches.entries()){const x=d.scores?.[day(i)];if(x&&x[0]===m[1]&&x[1]===m[2]&&Number.isInteger(x[2])&&Number.isInteger(x[3])){m[3]=x[2];m[4]=x[3]}}
  $('sd').textContent=new Date(d.le).toLocaleDateString('fr-CA',{day:'numeric',month:'long',year:'numeric',timeZone:'America/Toronto'});show();all()}).catch(()=>{});
 Promise.all([500,700,900].map(w=>document.fonts.load(F(w,80),'Aé0'))).then(all,all);
 (async()=>{for(const p of[...players,null]){const u=get(p?'jsm-photo:'+p:'jsm-logo');if(u)try{const r=prep(await load(u),1600);p?photos[p]=r:logo=r.c}catch{}}sync();paint()})();
