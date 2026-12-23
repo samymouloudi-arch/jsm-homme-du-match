@@ -1,6 +1,6 @@
 // Musique du vote. Chaque joueur a un hymne original joué par le navigateur (tempo, tonalité et mélodie à lui).
 // Pour mettre un vrai morceau : dépose le fichier dans musiques/ et ajoute-le ici, ex. 'Ryan Zidane':'musiques/ryan.mp3'
-const SONS={};
+const SONS={'Ryan Zidane':'musiques/ryan.mp3'};
 // numéro du joueur : [tempo, note de base (Hz), mode, rythme, basse, mélodie en degrés de gamme ('' = silence, 1 case = une croche)]
 const HYMNES={
  1:[112,98,'min',0,[0,0,5,4],[0,'',0,'',4,'',3,2,0,'',0,'',4,'',7,'']],
@@ -37,7 +37,7 @@ const Musique=(()=>{let ac=null,arret=null;
   souffle(t0,.16,1.6,fin-t0,'bandpass',900,.5);return fin-t0+1.4}
  const stop=()=>{arret?.();arret=null};
  function joue(p,num){stop();
-  if(SONS[p]){const a=new Audio(SONS[p]);a.play().catch(()=>{});arret=()=>{const i=setInterval(()=>{if(a.volume>.08)a.volume-=.08;else{a.pause();clearInterval(i)}},40)};return 12}
+  if(SONS[p]){const a=new Audio(SONS[p]);a.play().catch(()=>{});arret=()=>{const i=setInterval(()=>{if(a.volume>.08)a.volume-=.08;else{a.pause();clearInterval(i)}},40)};return 8.3}
   if(!HYMNES[num])return 0;const c=ouvre(),v=c.createGain(),k=c.createDynamicsCompressor();v.gain.value=.55;v.connect(k);k.connect(c.destination);const d=hymne(c,v,HYMNES[num],c.currentTime+.06);
   arret=()=>{v.gain.cancelScheduledValues(c.currentTime);v.gain.setValueAtTime(v.gain.value,c.currentTime);v.gain.linearRampToValueAtTime(0,c.currentTime+.35);setTimeout(()=>v.disconnect(),500)};return d}
  return{joue,stop,hymne,HYMNES}})();
