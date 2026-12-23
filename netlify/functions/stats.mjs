@@ -1,7 +1,7 @@
 // Lit les stats des joueurs de La JSM ({nom: [matchs, buts, passes]}) et les scores sur vdmsl.com.
 // Réponse gardée une heure par Netlify.
 const PAGE = 'https://vdmsl.com/team/la-jsm/';
-const texte = s => s.replace(/<[^>]*>/g, '').replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n)).replace(/&amp;/g, '&').trim();
+export const texte = s => s.replace(/<[^>]*>/g, '').replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n)).replace(/&amp;/g, '&').trim();
 
 export function lire(html) {
   const joueurs = {};
