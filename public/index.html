@@ -200,7 +200,7 @@ p{margin:0}[hidden]{display:none!important}
 <label class="t"><input class="vh" id="logo" type="file" accept="image/*"><span>Ajouter le logo de l'équipe</span></label> <button class="t" type="button" id="rmlogo" style="margin-left:16px">Retirer le logo</button>
 <div id="ph" hidden><button class="t" type="button" id="flip">Inverser</button><button class="t" type="button" id="center">Recentrer</button><button class="t" type="button" id="rm">Retirer la photo</button><label>Taille<input id="zoom" type="range" min="0.4" max="3" step="0.01"></label></div></div>
 <button id="dl" class="w" type="button">Télécharger l'affiche</button><p class="note" id="dn" role="status"></p>
-<p class="note">Stats de la saison et calendrier : <a href="https://vdmsl.com/team/la-jsm/" style="color:inherit">vdmsl.com</a>, 22 décembre 2026. <button type="button" class="t" id="ag" style="min-height:0">Admin</button></p>
+<p class="note">Stats de la saison et calendrier : <a href="https://vdmsl.com/team/la-jsm/" style="color:inherit">vdmsl.com</a>, <span id="sd">23 décembre 2026</span>. <button type="button" class="t" id="ag" style="min-height:0">Admin</button></p>
 </div></section>
 <section id="adm" class="band" hidden><h2>Admin</h2>
 <form id="af"><label for="ac">Code admin<input id="ac" type="password" autocomplete="current-password"></label><button class="w">Entrer</button></form>
@@ -638,7 +638,13 @@ $('dl').onclick=async()=>{const b=$('dl');b.disabled=true;draw();
 
 show();draw();route();
 for(const p in AFF){const i=new Image;i.onload=()=>{affs[p]=i;sync();paint()};i.src=AFF[p]}
-const all=()=>{kits();palm();paint();if(cur)face()};kits();Promise.all([500,700,900].map(w=>document.fonts.load(F(w,80),'Aé0'))).then(all,all);
+const all=()=>{kits();palm();paint();if(cur)face()};kits();
+// stats à jour (netlify/functions/stats.mjs) ; TEAM sert de copie de secours. La ligue écrit encore Sebastien pour Simoh.
+const cle=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim(),NOMS=Object.fromEntries(players.map(p=>[cle(p),p]));NOMS['sebastien mehalli']='Simoh Mehalli';
+fetch('/.netlify/functions/stats').then(r=>r.ok?r.json():null).then(d=>{if(!d?.joueurs)return;
+ for(const[n,v]of Object.entries(d.joueurs)){const p=NOMS[cle(n)];if(p&&Array.isArray(v)&&v.length===3&&v.every(Number.isInteger))TEAM[p]=v}
+ $('sd').textContent=new Date(d.le).toLocaleDateString('fr-CA',{day:'numeric',month:'long',year:'numeric',timeZone:'America/Toronto'});show();all()}).catch(()=>{});
+Promise.all([500,700,900].map(w=>document.fonts.load(F(w,80),'Aé0'))).then(all,all);
 (async()=>{for(const p of[...players,null]){const u=get(p?'jsm-photo:'+p:'jsm-logo');if(u)try{const r=prep(await load(u),1600);p?photos[p]=r:logo=r.c}catch{}}sync();paint()})();
 }
 </script></body></html>
