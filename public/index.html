@@ -294,9 +294,15 @@ body.pp #joueur{display:block}body.pp main>section:not(#joueur),body.pp #cal{dis
 {
 const $=i=>document.getElementById(i),J='La JSM';
 // nom : [matchs, buts, passes] cette saison (vdmsl.com). null : pas encore sur le site.
+// Buts annoncés par l'équipe avant la ligue : total [matchs, buts, passes]. On garde le plus grand des deux chiffres,
+// donc rien n'est compté en double quand la ligue rattrape son retard. Ensuite, la ligne peut être retirée.
+const ANNONCE={'Gabriel Lauture':[5,5,1],'Laurent Dulyx':[5,2,1],'Midrar Mehalli':[1,1,0]};
+const plus=(p,v)=>ANNONCE[p]?ANNONCE[p].map((x,i)=>Math.max(x,v?.[i]||0)):v;
+const TRIPLES={'Gabriel Lauture':1}; // triplés de la saison
 const TEAM={'Samy Mouloudi':[4,0,0],'Gabriel Lauture':[4,2,1],'Jonathan Venne':[3,2,1],'Laurent Dulyx':[4,1,1],'Yanis Mouazer':[3,1,0],'Ryan Zidane':[4,0,0],'Elias Zidane':[4,0,0],'Simoh Mehalli':[2,0,0],'Midrar Mehalli':null,'Zaki Mouloudi':[3,0,0],'Nabih El-Helou':[0,0,0],'Enzo Scatolin':[2,0,0],'Vincent Toupin':[2,0,0],'Vicken Sarkissian':[3,0,0]};
+for(const p in ANNONCE)TEAM[p]=plus(p,TEAM[p]);
 // date, domicile, extérieur, buts dom., buts ext.
-const matches=[['21 décembre 2026','Unathletico Montreal',J],['14 décembre 2026',J,'Broccoli FC',0,3],['7 décembre 2026','Recreation ES',J,4,2],['23 novembre 2026',J,'Shawarma Academy',3,3],['2 novembre 2026','Leverkussy',J,5,1],
+const matches=[['21 décembre 2026','Unathletico Montreal',J,4,5],['14 décembre 2026',J,'Broccoli FC',0,3],['7 décembre 2026','Recreation ES',J,4,2],['23 novembre 2026',J,'Shawarma Academy',3,3],['2 novembre 2026','Leverkussy',J,5,1],
 ['4 janvier 2027','The Academy',J],['11 janvier 2027',J,'Nerds FC'],['18 janvier 2027',J,'Dandelions'],['25 janvier 2027','Pipers FC',J],['1er février 2027','CF Tranquille',J],['8 février 2027','Alayama FC',J],['15 février 2027',J,'Flash FC'],['22 février 2027','FC Atlas',J],['1er mars 2027',J,'Condors FC'],['15 mars 2027','Sabalero',J]];
 const AFF={'Midrar Mehalli':'affiches/midrar.jpg','Ryan Zidane':'affiches/ryan.jpg','Elias Zidane':'affiches/elias-2.jpg','Gabriel Lauture':'affiches/gabriel.jpg'};
 // carte montrée dans « Le plus souvent homme du match » seulement ; l'affiche à télécharger et la page du joueur utilisent AFF
@@ -451,12 +457,17 @@ const API=n=>location.hostname.endsWith('.netlify.app')?'/.netlify/functions/'+n
 // ---- classement de la ligue : [équipe, MJ, V, N, D, BP, BC, Pts], dans l'ordre de vdmsl.com
 // Copie de secours ; la version à jour vient de netlify/functions/classement.mjs
 let ligue={le:'2026-12-23T17:30:00Z',rows:[['Sabalero',7,7,0,0,43,27,21],['Leverkussy',6,6,0,0,32,10,18],['Alayama FC',7,5,1,1,25,20,16],['The Academy',6,4,0,2,31,19,12],['Broccoli FC',4,4,0,0,17,7,12],['Shawarma Academy',6,3,1,2,26,16,10],['Condors FC',6,3,1,2,15,16,10],['Pipers FC',5,3,0,2,23,12,9],['Dandelions',5,2,0,3,18,19,6],['Flash FC',7,2,0,5,19,25,6],['FC Atlas',5,2,0,3,15,21,6],['Recreation ES',7,2,0,5,15,26,6],['Nerds FC',6,1,0,5,21,26,3],[J,4,0,1,3,6,15,1],['Unathletico Montreal',6,0,0,6,12,32,0],['CF Tranquille',5,0,0,5,8,35,0]]};
-function tableau(){const R=ligue.rows,k=R.findIndex(r=>r[0]===J),nx=order.find(i=>opens(i)>Date.now()),adv=nx===undefined?'':mk(nx).h===J?mk(nx).a:mk(nx).h;
+// Nos matchs joués que la ligue n'a pas encore comptés sont ajoutés au classement (provisoire).
+function vif(){const R=ligue.rows.map(r=>[...r]),us=R.find(r=>r[0]===J),F=order.map(i=>{const v=srv(i),m=mk(i),h=v.hs??m.hs,a=v.as??m.as;return h===''||a===''?null:[m.h,m.a,+h,+a]}).filter(Boolean),n=F.length-us[1];
+ if(n<=0)return{R,n:0};
+ for(const[h,a,x,y]of F.slice(-n))for(const[t,b,c]of[[h,x,y],[a,y,x]]){const q=R.find(r=>r[0]===t);if(q){q[1]++;q[b>c?2:b===c?3:4]++;q[5]+=b;q[6]+=c;q[7]+=b>c?3:b===c?1:0}}
+ R.sort((a,b)=>b[7]-a[7]||(b[5]-b[6])-(a[5]-a[6])||b[5]-a[5]);return{R,n}}
+function tableau(){const{R,n:prov}=vif(),k=R.findIndex(r=>r[0]===J),nx=order.find(i=>opens(i)>Date.now()),adv=nx===undefined?'':mk(nx).h===J?mk(nx).a:mk(nx).h;
  const pos=`${k+1}${k?'e':'re'} sur ${R.length}`;$('rg').textContent=`${pos} au classement`;$('ln').textContent=`La JSM est ${pos}`;
  $('lb').replaceChildren(...R.map((r,i)=>{const tr=document.createElement('tr'),g=r[5]-r[6];if(i===k)tr.className='us';
   [i+1,r[0],r[1],r[2],r[3],r[4],r[5],r[6],g>0?'+'+g:g<0?'\u2212'+-g:0,r[7]].forEach((v,c)=>{const td=document.createElement('td');td.textContent=v;if(c===1){td.className='n';if(r[0]===adv){const e=document.createElement('em');e.textContent='Prochain';td.append(e)}}if(c===6||c===7)td.className='x';tr.append(td)});return tr}));
  const a=document.createElement('a');a.href='https://vdmsl.com/vdmsl-contenders-cup/';a.target='_blank';a.rel='noopener';a.textContent='vdmsl.com';
- $('lw').replaceChildren('VDMSL Contenders Cup. Source : ',a,`, ${new Date(ligue.le).toLocaleDateString('fr-CA',{day:'numeric',month:'long',year:'numeric',timeZone:'America/Toronto'})}.`)}
+ $('lw').replaceChildren('VDMSL Contenders Cup. Source : ',a,`, ${new Date(ligue.le).toLocaleDateString('fr-CA',{day:'numeric',month:'long',year:'numeric',timeZone:'America/Toronto'})}.`,prov?` Provisoire : notre dernier match est ajouté, la ligue ne l'a pas encore publié.`:'')}
 $('rg').onclick=()=>$('lig').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
 tableau();fetch(API('adversaire')).then(r=>r.ok?r.json():null).then(d=>{if(d?.nom&&d.scores){ADV=d;adversaire()}}).catch(()=>{});fetch(API('classement')).then(r=>r.ok?r.json():null).then(d=>{if(d?.rows?.some(r=>r[0]===J)){ligue=d;tableau();adversaire()}}).catch(()=>{});
 // ---- nos meilleurs : buteurs, passeurs, buts + passes. À égalité : le moins de matchs, puis le plus de buts + passes.
@@ -468,7 +479,7 @@ const pastilles=L=>{const e=document.createElement('span');e.className='fo';e.se
 const nosRes=()=>order.map(i=>{const v=srv(i),m=mk(i),h=v.hs??m.hs,a=v.as??m.as;if(h===''||a==='')return null;const n=m.h===J,x=n?h:a,y=n?a:h;return{r:lettre(x,y),s:`${x} à ${y}`,c:n?m.a:m.h}}).filter(Boolean).slice(-5);
 const leurRes=(nom,S)=>Object.entries(S).sort((a,b)=>a[0]-b[0]).map(([,[h,a,x,y]])=>h===nom?{r:lettre(x,y),s:`${x} à ${y}`,c:a}:{r:lettre(y,x),s:`${y} à ${x}`,c:h}).slice(-5);
 function adversaire(){const F=nosRes();$('fo').replaceChildren(...F.length?[pastilles(F)]:[]);
- const i=order.find(i=>opens(i)>Date.now()),m=i===undefined?null:mk(i),nom=m&&(m.h===J?m.a:m.h),R=ligue.rows,A=R.findIndex(r=>r[0]===nom),N=R.findIndex(r=>r[0]===J);
+ const i=order.find(i=>opens(i)>Date.now()),m=i===undefined?null:mk(i),nom=m&&(m.h===J?m.a:m.h),R=vif().R,A=R.findIndex(r=>r[0]===nom),N=R.findIndex(r=>r[0]===J);
  $('ado').hidden=A<0||N<0;if(A<0||N<0)return;
  const a=R[A],n=R[N],j=Math.round((Date.UTC(...[day(i)].flatMap(d=>[d/1e4|0,(d/100|0)%100-1,d%100]))-(t=>Date.UTC(t.year,t.month-1,t.day))(mtl(Date.now())))/864e5),jr=jour(i),D=ADV?.nom===nom?ADV:null;
  $('an').textContent=nom;$('aw').textContent=`${jr[0].toUpperCase()+jr.slice(1)} ${matches[i][0]}, ${HEURE[day(i)]} h, à ${m.h===J?'domicile':"l'extérieur"}. ${j>1?`Dans ${j} jours.`:j===1?"C'est demain.":"C'est ce soir."}`;
@@ -483,7 +494,7 @@ function badges(p){const v=TEAM[p]||[0,0,0],[m,b,a]=v,t=order.filter(i=>{if(Date
  const pal=(L,x,val)=>L.map(([nom,o])=>({nom,ok:val>=o,c:o,f:s(o-val,x),x}));
  const suites=[pal([['Premier but',1],['3 buts',3],['5 buts',5],['10 buts',10]],'but',b),pal([['Première passe',1],['3 passes',3],['5 passes',5],['10 passes',10]],'passe',a),pal([['Homme du match',1],['3 fois homme du match',3],['5 fois homme du match',5]],'vote gagné',t),pal([['Premier match',1],['5 matchs',5],['10 matchs',10],['15 matchs',15]],'match',m)];
  const top=(k,nom,c)=>{const x=Math.max(...players.map(q=>k(TEAM[q]||[0,0,0])));return x>0&&k(v)===x?[{nom,ok:true,c,or:true}]:[]};
- const sp=[...top(q=>q[1],'Meilleur buteur','★'),...top(q=>q[2],'Meilleur passeur','★'),...tot>=3&&m>=tot?[{nom:'Présent à tous les matchs',ok:true,c:'✓',or:true}]:[]];
+ const sp=[...TRIPLES[p]?[{nom:TRIPLES[p]>1?`${TRIPLES[p]} triplés`:'Triplé',ok:true,c:'3×',or:true}]:[],...top(q=>q[1],'Meilleur buteur','★'),...top(q=>q[2],'Meilleur passeur','★'),...tot>=3&&m>=tot?[{nom:'Présent à tous les matchs',ok:true,c:'✓',or:true}]:[]];
  return{eus:[...sp,...suites.flatMap(L=>L.filter(x=>x.ok))],next:(TEAM[p]?suites:[suites[2]]).map(L=>L.find(x=>!x.ok)).filter(Boolean)}}
 function medailles(p){const{eus,next}=badges(p),li=(x,c)=>{const l=document.createElement('li'),b=document.createElement('b'),s=document.createElement('strong');l.className=c;b.textContent=x.c;b.setAttribute('aria-hidden','true');s.textContent=x.nom;l.append(b,s);if(!x.ok){const e=document.createElement('small');e.textContent=x.f.replace('vote gagnés','votes gagnés');l.append(e)}return l};
  $('bh').textContent=eus.length?`Ses badges (${eus.length})`:'Ses badges';$('be').replaceChildren(...eus.map(x=>li(x,x.or?'or':'')));$('bn').replaceChildren(...next.map(x=>li(x,'no')));$('be').hidden=!eus.length}
@@ -507,7 +518,7 @@ function menu(){const nx=order.find(i=>opens(i)>Date.now());
   z.textContent=opens(i)>Date.now()?`${h} h, ${m.h===J?'domicile':'extérieur'}`:hs!==''&&as!==''?`${m.h===J?hs:as} – ${m.h===J?as:hs} ${(m.h===J?hs-as:as-hs)>0?'victoire':hs==as?'nulle':'défaite'}`:'Score à venir';
   b.classList.toggle('nx',i===nx);b.setAttribute('aria-current',i===mi)}
  if(shown!==mi){const first=shown===null;shown=mi;const e=tiles[mi].parentNode,u=$('cl');requestAnimationFrame(()=>u.scrollTo({left:e.offsetLeft-u.firstChild.offsetLeft,behavior:first?'auto':'smooth'}))}}
-function board(){adversaire();const m=M(),k=order.indexOf(mi),ok=m.hs!==''&&m.as!=='',v=vids[day(mi)],id=v&&ytId(v);
+function board(){tableau();adversaire();const m=M(),k=order.indexOf(mi),ok=m.hs!==''&&m.as!=='',v=vids[day(mi)],id=v&&ytId(v);
  $('match').value=mi;$('prev').disabled=!k;$('next').disabled=k===order.length-1;$('th').textContent=m.h;$('ta').textContent=m.a;$('gh').textContent=ok?m.hs:'';$('ga').textContent=ok?m.as:'';
  const on=!!id&&!editing;$('go').hidden=!on;$('edit').hidden=!on||!SITE.admin;$('add').hidden=on||!SITE.admin;$('soon').hidden=on||SITE.admin;$('soon').textContent=early()?'La vidéo arrivera après le match.':'La vidéo du match arrive bientôt.';menu();
  const hr=HEURE[day(mi)],jr=jour(mi);$('when').textContent=`${jr[0].toUpperCase()+jr.slice(1)} ${matches[mi][0]}${hr?`, ${hr} h`:''}`;$('yt').hidden=true;if(id){const t=ytT(v);$('go').href=$('yt').href='https://www.youtube.com/watch?v='+id+(t?'&t='+t:'')}else $('go').removeAttribute('href');
@@ -728,7 +739,7 @@ const all=()=>{kits();palm();meilleurs();adversaire();paint();if(cur)face()};kit
 // stats à jour (netlify/functions/stats.mjs) ; TEAM sert de copie de secours. La ligue écrit encore Sebastien pour Simoh.
 const cle=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim(),NOMS=Object.fromEntries(players.map(p=>[cle(p),p]));NOMS['sebastien mehalli']='Simoh Mehalli';
 fetch(API('stats')).then(r=>r.ok?r.json():null).then(d=>{if(!d?.joueurs)return;
- for(const[n,v]of Object.entries(d.joueurs)){const p=NOMS[cle(n)];if(p&&Array.isArray(v)&&v.length===3&&v.every(Number.isInteger))TEAM[p]=v}
+ for(const[n,v]of Object.entries(d.joueurs)){const p=NOMS[cle(n)];if(p&&Array.isArray(v)&&v.length===3&&v.every(Number.isInteger))TEAM[p]=plus(p,v)}
  for(const[i,m]of matches.entries()){const x=d.scores?.[day(i)];if(x&&x[0]===m[1]&&x[1]===m[2]&&Number.isInteger(x[2])&&Number.isInteger(x[3])){m[3]=x[2];m[4]=x[3]}}
  $('sd').textContent=new Date(d.le).toLocaleDateString('fr-CA',{day:'numeric',month:'long',year:'numeric',timeZone:'America/Toronto'});show();all()}).catch(()=>{});
 Promise.all([500,700,900].map(w=>document.fonts.load(F(w,80),'Aé0'))).then(all,all);
