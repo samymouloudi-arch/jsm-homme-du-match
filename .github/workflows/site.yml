@@ -3,7 +3,7 @@ on:
   push:
     branches: [main]
   schedule:
-    - cron: '17 * * * *'
+    - cron: '23 11 * * *' # chaque matin, 6 h 23 à Montréal (7 h 23 en été)
   workflow_dispatch:
 permissions:
   contents: read
