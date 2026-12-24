@@ -112,6 +112,8 @@ p{margin:0}[hidden]{display:none!important}
 #list strong{display:block;width:100%;background:linear-gradient(#cf1a33,#a50e23);color:#fff;font:700 24px/1 "Saira Extra Condensed",Impact,sans-serif;padding:8px 4px 10px;box-shadow:0 3px 8px #3a081180}
 #list strong u{display:block;font-size:16px;font-weight:500;text-decoration:none;margin-bottom:2px}
 #list canvas{display:block;width:92%;margin:6px auto 8px;aspect-ratio:400/424;transform-origin:50% 0;transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
+#list img{display:block;width:100%;height:auto;aspect-ratio:3/4;object-fit:cover}#list .lk>canvas{margin:auto}
+#list .lk:disabled:not(.top) img{opacity:.8}
 #list .lk:hover canvas{transform:rotate(-4deg)}#list .lk:active canvas{transform:rotate(3deg) scale(.96)}
 #list span{margin-top:auto;width:100%;min-height:54px;display:flex;align-items:center;justify-content:center;gap:10px;padding:6px 8px;background:linear-gradient(#a9744a,#8a5a36);color:#fff;border-top:3px solid #c48e60}
 #list small{font-size:13px;line-height:1.25;font-weight:600;text-shadow:0 1px 2px #3a1a08}
@@ -309,8 +311,8 @@ for(const p in ANNONCE)TEAM[p]=plus(p,TEAM[p]);
 const matches=[['21 décembre 2026','Unathletico Montreal',J,4,5],['14 décembre 2026',J,'Broccoli FC',0,3],['7 décembre 2026','Recreation ES',J,4,2],['23 novembre 2026',J,'Shawarma Academy',3,3],['2 novembre 2026','Leverkussy',J,5,1],
 ['4 janvier 2027','The Academy',J],['11 janvier 2027',J,'Nerds FC'],['18 janvier 2027',J,'Dandelions'],['25 janvier 2027','Pipers FC',J],['1er février 2027','CF Tranquille',J],['8 février 2027','Alayama FC',J],['15 février 2027',J,'Flash FC'],['22 février 2027','FC Atlas',J],['1er mars 2027',J,'Condors FC'],['15 mars 2027','Sabalero',J]];
 const AFF={'Midrar Mehalli':'affiches/midrar.jpg','Ryan Zidane':'affiches/ryan.jpg','Elias Zidane':'affiches/elias-2.jpg','Gabriel Lauture':'affiches/gabriel.jpg'};
-// carte montrée dans « Le plus souvent homme du match » seulement ; l'affiche à télécharger et la page du joueur utilisent AFF
-const GAGNANT={'Midrar Mehalli':'affiches/midrar-gagnant.jpg'};
+// cartes 3:4 des joueurs, dans la rangée de vote et dans « Le plus souvent homme du match » ; l'affiche à télécharger et la page du joueur utilisent AFF
+const CARTE=Object.fromEntries(['Midrar Mehalli','Elias Zidane','Ryan Zidane','Gabriel Lauture','Jonathan Venne','Laurent Dulyx','Yanis Mouazer'].map(p=>[p,`cartes/${p.split(' ')[0].toLowerCase()}.webp`])),GAGNANT=CARTE;
 // affiches montrées en entier (nom écrit en bas) : [couleur du fond, couleur du titre]
 const ENTIER={'Elias Zidane':['#a30d14','#ffffff'],'Gabriel Lauture':['#96061a','#ffffff']}; // affiches faites pour un joueur : {nom: fichier}
 const affs={};const aff=p=>affs[p]||null;
@@ -617,12 +619,12 @@ const SHUT={};order.forEach(i=>SHUT[day(i)]=shut(i));
 const votes=(d=day(mi))=>{const w=new Set([...own.values()].map(v=>v.m));return[...new Map([...[...remote].filter(([,v])=>!(v.mine&&w.has(v.m))),...own]).entries()].filter(([,v])=>v.m===d&&TEAM[v.p]!==undefined).sort((a,b)=>a[1].t-b[1].t)};
 const mineOf=()=>votes().find(([k,v])=>v.mine||own.has(k))||null;
 function tally(d){const n={},at={};for(const[,v]of votes(d)){n[v.p]=(n[v.p]||0)+1;at[v.p]=v.t}return{n,rank:Object.keys(n).sort((a,b)=>n[b]-n[a]||at[a]-at[b])}}
-const rows={},vts={},kits=()=>players.forEach(p=>{const x=rows[p].querySelector('canvas').getContext('2d');x.clearRect(0,0,400,424);x.lineCap=x.lineJoin='round';
+const rows={},vts={},kits=()=>players.forEach(p=>{const kc=rows[p].querySelector('canvas')||document.createElement('canvas'),x=kc.getContext('2d');x.clearRect(0,0,400,424);x.lineCap=x.lineJoin='round';
  x.strokeStyle='#5b5552';x.lineWidth=5;x.stroke(new Path2D('M200 34V24q0-6 7-8 9-3 5-10-6-6-14 0'));x.strokeStyle='#b98352';x.lineWidth=11;x.stroke(new Path2D('M148 58 200 36 252 58')); // cintre
  x.shadowColor='#3a081177';x.shadowBlur=16;x.shadowOffsetX=8;x.shadowOffsetY=8;x.drawImage(shirt(p),6,30,388,388);x.shadowColor='#0000';
  const f=faces[p].querySelector('canvas').getContext('2d');f.clearRect(0,0,240,206);f.drawImage(shirt(p),0,0,240,240)});
 players.forEach(p=>{const li=document.createElement('li'),b=document.createElement('button'),st=[...(p===GK?['Gardien']:[]),...stats(p).map(x=>x.join('\u00a0'))].join(', ');b.type='button';
- const N=p.split(' ');b.innerHTML=`<strong><u>${N[1]?N[0]:'&nbsp;'}</u>${N.slice(1).join(' ')||N[0]}</strong><canvas width="400" height="424"></canvas><span><small>${st||'Pas encore de stats'}</small><b></b></span>`;b.className='lk';b.onclick=()=>open1(p);const vt=document.createElement('button');vt.type='button';vt.className='vt';vt.onclick=()=>vote(p);li.append(b,vt);$('list').append(li);rows[p]=b;vts[p]=vt});
+ const N=p.split(' ');b.innerHTML=`<strong><u>${N[1]?N[0]:'&nbsp;'}</u>${N.slice(1).join(' ')||N[0]}</strong>${CARTE[p]?`<img src="${CARTE[p]}" alt="" width="720" height="960" decoding="async">`:'<canvas width="400" height="424"></canvas>'}<span><small>${st||'Pas encore de stats'}</small><b></b></span>`;b.className='lk';b.onclick=()=>open1(p);const vt=document.createElement('button');vt.type='button';vt.className='vt';vt.onclick=()=>vote(p);li.append(b,vt);$('list').append(li);rows[p]=b;vts[p]=vt});
 const how=()=>{$('how').textContent=was||wasEarly?'Touche un joueur pour voir sa page.':$('list').classList.contains('all')?'Appuie sur « Voter » sous ton joueur.':'Glisse, puis appuie sur « Voter » sous ton joueur.'};
 const voteBtn=(b,p,mine,txt)=>{b.disabled=was||wasEarly;b.classList.toggle('me',p===mine);b.textContent=p===mine?'Ton vote':was?'Vote fermé':wasEarly?'Bientôt':txt;b.setAttribute('aria-label',p===mine?`Ton vote : ${p}`:`Voter pour ${p}`)};
 function show(){was=closed();wasEarly=early();how();$('bt').textContent=wasEarly?'Prochain vote':was?'Résultat du vote':"Vote pour l'homme du match";$('pt').textContent=was?"L'affiche du gagnant":"L'affiche du meneur";clock();const{n,rank}=tally(),max=n[rank[0]]||0,tie=rank.filter(p=>n[p]===max);
