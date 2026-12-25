@@ -1,35 +1,13 @@
-name: Site
+name: Essai
 on:
   push:
-    branches: [main]
-  schedule:
-    - cron: '23 11 * * *' # chaque matin, 6 h 23 à Montréal (7 h 23 en été)
-  workflow_dispatch:
+    branches: [essai-lecture]
 permissions:
   contents: read
-  pages: write
-  id-token: write
-concurrency:
-  group: pages
-  cancel-in-progress: true
 jobs:
-  site:
+  lire:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.d.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
-      - run: node donnees.mjs
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: public
-      - id: d
-        uses: actions/deploy-pages@v4
-        continue-on-error: true
-      # GitHub ne voit pas toujours le fichier tout de suite : deuxième essai après une pause
-      - if: steps.d.outcome == 'failure'
-        run: sleep 30
-      - if: steps.d.outcome == 'failure'
-        uses: actions/deploy-pages@v4
+      - run: |
+          curl -s https://vdmsl.com/event/61461/ > e.html
+          node -e "const h=require('fs').readFileSync('e.html','utf8');const i=h.indexOf('Samy Mouloudi');console.log('@@'+h.slice(h.lastIndexOf('<h4',i),i+3200).replace(/\s+/g,' '));const v=h.indexOf('Concordia');console.log('@@'+h.slice(v-500,v+100).replace(/\s+/g,' '))"
