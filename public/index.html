@@ -274,12 +274,18 @@ body.pp #joueur{display:block}body.pp main>section:not(#joueur),body.pp #cal{dis
 .bg li{display:flex;flex-direction:column;align-items:center;text-align:center}.bg b{width:76px;height:76px;border-radius:50%;display:grid;place-items:center;font:900 40px/1 "Saira Extra Condensed",Impact,sans-serif;background:#c4122a;color:#fff;border:4px solid #fff;margin-bottom:9px}
 :root{--mor:linear-gradient(135deg,#fff0a8,#f5c02c 45%,#c98a0c);--margent:linear-gradient(135deg,#fff,#c9ced4 45%,#8b939c);--mbronze:linear-gradient(135deg,#f6cfa6,#cd8344 45%,#8f4f1f)}
 .bg .or b{background:var(--mor);color:#3a0811}.bg .argent b{background:var(--margent);color:#24292e}.bg .bronze b{background:var(--mbronze);color:#2b1204}.bg .no b{background:none;border:3px dashed #ffffff70;color:#ffd9d6}.bg strong{font:700 21px/1.05 "Saira Extra Condensed",Impact,sans-serif}.bg small{font-size:14px;color:#ffd9d6;margin-top:3px}
-#b3{font:600 17px Saira,sans-serif;color:#ffd9d6;margin:24px 0 14px}.h2p{margin:clamp(30px,5vw,56px) 0 18px}
+#b3{font:600 17px Saira,sans-serif;color:#ffd9d6;margin:24px 0 14px}#pa{list-style:none;margin:0;padding:0;border-top:1px solid #ffffff40}#pa li{border-bottom:1px solid #ffffff40}
+#pa button{display:grid;grid-template-columns:104px 26px minmax(0,1fr) auto;gap:4px 16px;align-items:center;width:100%;min-height:68px;padding:12px 0;border:0;background:none;color:#fff;font:inherit;text-align:left;cursor:pointer}
+#pa .da{font-size:16px;color:#ffd9d6}#pa strong{display:block;font:700 27px/1.05 "Saira Extra Condensed",Impact,sans-serif}#pa button:hover strong{text-decoration:underline;text-underline-offset:4px}#pa small{display:block;font-size:15px;color:#ffd9d6;margin-top:3px}
+#pa .fo i{font-style:normal;box-shadow:0 0 0 1.5px #ffffffb0}#pa .fo .d{background:#5a0613}#pa .ac{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px 14px;align-items:center;font-weight:600;font-size:17px;text-align:right}#pa .ac span{display:inline-flex;gap:4px;align-items:center}#pa .ac svg{width:26px;height:26px;display:block}#pa .ti{color:var(--gold)}
+@media(max-width:600px){#pa button{grid-template-columns:26px minmax(0,1fr) auto;gap:2px 12px}#pa .da{grid-area:1/2;font-size:15px}#pa .fo{grid-area:1/1/3}#pa .fo+span{grid-area:2/2}#pa .ac{grid-area:1/3/3;flex-direction:column;align-items:flex-end;font-size:16px;max-width:130px}#pa .ac svg{width:22px;height:22px}}
+.h2p{margin:clamp(30px,5vw,56px) 0 18px}
 #ph2{margin:clamp(30px,5vw,56px) 0 16px}
 #pm{margin-left:16px}@media(max-width:760px){#pm{margin-left:0;margin-top:6px}#pg{grid-template-columns:minmax(0,1fr)}#pv{width:100%}}
 </style>
 <section id="joueur" class="band red"><div id="pb"><button type="button" class="t" id="p0">Retour au vote</button><div><a class="t" id="p1">Précédent</a><a class="t" id="p2">Suivant</a></div></div>
 <div id="pg"><div id="pi"></div><div><h1 id="pt1"></h1><p id="pr"></p><div id="px"></div><button type="button" class="vt" id="pv"></button> <button type="button" class="t" id="pm">Écouter sa musique</button><p id="pc" role="status"></p></div></div>
+<div id="pas" hidden><h2 id="pah" class="h2p"></h2><ul id="pa"></ul></div>
 <h2 id="bh" class="h2p">Ses badges</h2><ul id="be" class="bg"></ul><h3 id="b3">Prochains badges</h3><ul id="bn" class="bg"></ul>
 <h2 id="ph2">Ses highlights</h2><ul id="ps" class="hs"></ul><p id="pe2" class="note"></p></section></main>
 <style>
@@ -328,9 +334,12 @@ const NOTRE={20261221:{'Gabriel Lauture':[3,0],'Laurent Dulyx':[1,0],'Midrar Meh
 const BALLON='<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="#fff" stroke="#2a070c" stroke-width="2"/><path fill="#2a070c" d="m16 10 5.7 4.1-2.2 6.7h-7l-2.2-6.7zM16 2.5l4 2.6-4 2.8-4-2.8zM3.2 12.3l4.100.9.5 4.800L4 20.300zM28.800 12.300l-4.100.9-.5 4.800 3.800 2.300zM8.500 27.200 10 23l4.500 1 .3 4.800zM23.500 27.200 22 23l-4.500 1-.3 4.800z"/></svg>';
 const CADRE={'Toups':'25% 17%','Yanis Mouazer':'50% 10%'}; // où se trouve le visage sur la carte
 function avatar(p){const a=document.createElement('span');a.className='av';if(CARTE[p]){a.style.backgroundImage=`url(${CARTE[p]})`;if(CADRE[p])a.style.backgroundPosition=CADRE[p]}else if(players.includes(p)){const c=document.createElement('canvas');c.width=c.height=200;c.getContext('2d').drawImage(shirt(p),0,0,200,200);a.append(c)}return a}
-function fiche(){const d=day(mi),F=FICHES[d],m=M(),fini=m.hs!==''&&m.as!=='',L={};
- for(const j of F?.joueurs||[]){const p=NOMS[cle(j.n)]||j.n;L[p]=[j.b,j.p]}
+// {nom: [buts, passes]} des présents à un match
+function feuille(d){const L={};
+ for(const j of FICHES[d]?.joueurs||[]){const p=NOMS[cle(j.n)]||j.n;L[p]=[j.b,j.p]}
  for(const[p,v]of Object.entries(NOTRE[d]||{}))L[p]=L[p]?L[p].map((x,i)=>Math.max(x,v[i])):v;
+ return L}
+function fiche(){const d=day(mi),F=FICHES[d],m=M(),fini=m.hs!==''&&m.as!=='',L=feuille(d);
  const tous=Object.keys(L).sort((a,b)=>(NUM[a]??99)-(NUM[b]??99));$('fi').hidden=!fini||!tous.length;if($('fi').hidden)return;
  const pl=(n,a)=>`${n} ${a}${n>1?'s':''}`,lien=(p,c)=>{const a=document.createElement(players.includes(p)?'a':'span');if(a.tagName==='A')a.href='#'+slug(p);else a.className='x';a.append(...c);return a},el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;e.append(x);return e};
  const act=tous.filter(p=>L[p][0]||L[p][1]).sort((a,b)=>L[b][0]-L[a][0]||L[b][1]-L[a][1]),nous=+(m.h===J?m.hs:m.as),som=act.reduce((n,p)=>n+L[p][0],0),passes=act.some(p=>L[p][1]);
@@ -503,7 +512,7 @@ function tableau(){const{R,n:prov}=vif(),k=R.findIndex(r=>r[0]===J),nx=order.fin
  const a=document.createElement('a');a.href='https://vdmsl.com/vdmsl-contenders-cup/';a.target='_blank';a.rel='noopener';a.textContent='vdmsl.com';
  $('lw').replaceChildren('VDMSL Contenders Cup. Source : ',a,`, ${new Date(ligue.le).toLocaleDateString('fr-CA',{day:'numeric',month:'long',year:'numeric',timeZone:'America/Toronto'})}.`,prov?` Provisoire : notre dernier match est ajouté, la ligue ne l'a pas encore publié.`:'')}
 $('rg').onclick=()=>$('lig').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
-tableau();fetch(API('matchs')).then(r=>r.ok?r.json():null).then(d=>{if(d){FICHES=d;board()}}).catch(()=>{});fetch(API('adversaire')).then(r=>r.ok?r.json():null).then(d=>{if(d?.nom&&d.scores){ADV=d;adversaire()}}).catch(()=>{});fetch(API('classement')).then(r=>r.ok?r.json():null).then(d=>{if(d?.rows?.some(r=>r[0]===J)){ligue=d;tableau();adversaire()}}).catch(()=>{});
+tableau();fetch(API('matchs')).then(r=>r.ok?r.json():null).then(d=>{if(d){FICHES=d;board();if(cur)parcours(cur)}}).catch(()=>{});fetch(API('adversaire')).then(r=>r.ok?r.json():null).then(d=>{if(d?.nom&&d.scores){ADV=d;adversaire()}}).catch(()=>{});fetch(API('classement')).then(r=>r.ok?r.json():null).then(d=>{if(d?.rows?.some(r=>r[0]===J)){ligue=d;tableau();adversaire()}}).catch(()=>{});
 // ---- nos meilleurs : buteurs, passeurs, buts + passes. À égalité : le moins de matchs, puis le plus de buts + passes.
 // ---- forme (5 derniers résultats, le plus récent à droite) et prochain adversaire (donnees/adversaire.json)
 let ADV=null;
@@ -588,7 +597,16 @@ function reel(){const all=[...clips].filter(([,v])=>good(v)).sort((a,b)=>a[1].t-
 const slug=p=>p.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-');
 let cur=null,back=0,inside=false;
 const open1=p=>{location.hash=slug(p)};
-function page(all){if(!cur)return;medailles(cur);const p=cur,N=nm(p),v=TEAM[p],{w}=crowns(),t=w[p]||[],{n}=tally(),k=n[p]||0,mv=mineOf(),m=M();
+// parcours : les matchs où le joueur était présent, le plus récent en premier
+function parcours(p){const el=(t,c,...x)=>{const e=document.createElement(t);if(c)e.className=c;e.append(...x);return e},pl=(n,a)=>`${n} ${a}${n>1?'s':''}`;
+ const L=[...order].reverse().map(i=>{const v=srv(i),m=mk(i),h=v.hs??m.hs,a=v.as??m.as,f=feuille(day(i))[p];if(h===''||a===''||!f)return null;
+  const nous=+(m.h===J?h:a),eux=+(m.h===J?a:h),k=nous>eux?0:nous<eux?2:1,{n,rank}=tally(day(i)),q=n[p]||0,hm=Date.now()>=shut(i)&&q&&q===n[rank[0]],ac=el('span','ac');
+  if(f[0]){const s=el('span','');s.innerHTML=BALLON.repeat(f[0]);s.setAttribute('role','img');s.setAttribute('aria-label',pl(f[0],'but'));ac.append(s)}
+  if(f[1])ac.append(el('span','',pl(f[1],'passe')));if(hm)ac.append(el('span','ti','Homme du match'));if(q)ac.append(el('span','',pl(q,'vote')));
+  const pa=el('i','vnd'[k],'VND'[k]);pa.setAttribute('aria-hidden','true');const b=el('button','',el('span','da',matches[i][0].replace(/ \d{4}$/,'')),el('span','fo',pa),el('span','',el('strong','',m.h===J?m.a:m.h),el('small','',`${['Victoire','Nulle','Défaite'][k]} ${nous}\u00a0–\u00a0${eux}`)),ac);
+  b.type='button';b.onclick=()=>{goto(i);addEventListener('hashchange',()=>$('fi').scrollIntoView(),{once:true});location.hash=''};return el('li','',b)}).filter(Boolean);
+ $('pas').hidden=!L.length;$('pah').textContent=`Ses matchs (${L.length})`;$('pa').replaceChildren(...L)}
+function page(all){if(!cur)return;parcours(cur);medailles(cur);const p=cur,N=nm(p),v=TEAM[p],{w}=crowns(),t=w[p]||[],{n}=tally(),k=n[p]||0,mv=mineOf(),m=M();
  const sm=document.createElement('small');sm.textContent=N.first;$('pt1').replaceChildren(...N.first?[sm]:[],N.last);
  $('pr').textContent=`Numéro ${NUM[p]||'?'}${p===GK?', gardien':''}`;
  $('px').replaceChildren(...[[v?v[0]:'–','matchs','match'],[v?v[1]:'–','buts','but'],[v?v[2]:'–','passes','passe'],[t.length,'fois homme du match','fois homme du match']].map(([a,b,c])=>{const d=document.createElement('div'),x=document.createElement('b'),y=document.createElement('span');x.textContent=a;y.textContent=a===1||a===0?c:b;d.append(x,y);return d}));
