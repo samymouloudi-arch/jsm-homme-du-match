@@ -159,7 +159,7 @@ p{margin:0}[hidden]{display:none!important}
 #fi{background:var(--bg)}#fg{display:grid;grid-template-columns:minmax(260px,1fr) minmax(0,1.7fr);gap:28px clamp(28px,5vw,64px);margin-top:20px;align-items:start}
 #fi h3{font:700 26px/1 "Saira Extra Condensed",Impact,sans-serif;margin:0 0 14px}#fi ul{list-style:none;margin:0;padding:0}#fi a{color:inherit;text-decoration:none}
 #fb li{border-bottom:1px solid light-dark(#ecd6d4,#4a1b26)}#fb a,#fb .x{display:flex;align-items:center;gap:14px;padding:8px 0}#fb strong{font:900 28px/1 "Saira Extra Condensed",Impact,sans-serif}#fb a:hover strong,#fp a:hover span{text-decoration:underline;text-underline-offset:4px}
-#fb small{display:block;font-size:15px;color:var(--mut);margin-top:3px}#fb .bs{margin-left:auto;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px}#fb svg{width:26px;height:26px;display:block}
+#fb small{display:block;font-size:15px;color:var(--mut);margin-top:3px}#fb .bs{margin-left:auto;flex:none;max-width:120px;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px}#fb svg{width:26px;height:26px;display:block}
 .av{display:block;flex:none;width:64px;aspect-ratio:1;border-radius:8px;overflow:hidden;background:#fbf4e6 50% 13%/205% auto no-repeat}.av canvas{display:block;width:100%}
 #fp{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:16px 12px}#fp .av{width:100%}#fp span.nm{display:block;text-align:center;font:700 20px/1.1 "Saira Extra Condensed",Impact,sans-serif;margin-top:7px}
 #fp .hm .av{box-shadow:0 0 0 4px var(--gold)}#fp .hm small{display:block;text-align:center;font-size:14px;line-height:1.2;color:var(--mut)}#fn{color:var(--mut);font-size:15px;margin-top:18px}#fn:empty{display:none}
@@ -340,6 +340,9 @@ const NOTRE={20261221:{'Gabriel Lauture':[3,0],'Laurent Dulyx':[1,1],'Midrar Meh
 // buts sur coup franc, donnés par l'équipe : {jour: {nom: nombre}}
 const FRANCS={20261221:{'Midrar Mehalli':1}};
 const BALLON='<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="#fff" stroke="#2a070c" stroke-width="2"/><path fill="#2a070c" d="m16 10 5.7 4.1-2.2 6.7h-7l-2.2-6.7zM16 2.5l4 2.6-4 2.8-4-2.8zM3.2 12.3l4.100.9.5 4.800L4 20.300zM28.800 12.300l-4.100.9-.5 4.800 3.800 2.300zM8.500 27.200 10 23l4.500 1 .3 4.800zM23.500 27.200 22 23l-4.500 1-.3 4.800z"/></svg>';
+// soulier : une passe. Même tracé dans les listes et sur les badges
+const SOULIER='M4.500 6.500Q9 9 14 5.500L17.500 11.500Q20.500 15 25 16Q30.500 17.200 30.500 21.500V23.500H3.500Q2 15 4.500 6.500z',CRAMPONS='M5 25h4.500l-.8 4h-2.900zM11.500 25H16l-.8 4h-2.900zM20 25h4.500l-.8 4h-2.900zM26 25h4l-1 4h-2.200z',LACETS='M14.200 11.800l4-2.200M16.500 14.800l3.500-2.800M19.500 17l2.700-3.200';
+const PIED=`<svg viewBox="0 0 32 32" aria-hidden="true"><path d="${CRAMPONS}" fill="currentColor"/><path d="${SOULIER}" fill="#fff" stroke="#2a070c" stroke-width="2" stroke-linejoin="round"/><path d="${LACETS}M7 23L10 14M11 23L13.500 16" stroke="#2a070c" stroke-width="1.600" stroke-linecap="round" fill="none"/></svg>`;
 const CADRE={'Toups':'25% 17%','Yanis Mouazer':'50% 10%'}; // où se trouve le visage sur la carte
 function avatar(p){const a=document.createElement('span');a.className='av';if(CARTE[p]){a.style.backgroundImage=`url(${CARTE[p]})`;if(CADRE[p])a.style.backgroundPosition=CADRE[p]}else if(players.includes(p)){const c=document.createElement('canvas');c.width=c.height=200;c.getContext('2d').drawImage(shirt(p),0,0,200,200);a.append(c)}return a}
 // {nom: [buts, passes]} des présents à un match
@@ -351,7 +354,7 @@ function fiche(){const d=day(mi),F=FICHES[d],m=M(),fini=m.hs!==''&&m.as!=='',L=f
  const pl=(n,a)=>`${n} ${a}${n>1?'s':''}`,lien=(p,c)=>{const a=document.createElement(players.includes(p)?'a':'span');if(a.tagName==='A')a.href='#'+slug(p);else a.className='x';a.append(...c);return a},el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;e.append(x);return e};
  const act=tous.filter(p=>L[p][0]||L[p][1]).sort((a,b)=>L[b][0]-L[a][0]||L[b][1]-L[a][1]),nous=+(m.h===J?m.hs:m.as),som=act.reduce((n,p)=>n+L[p][0],0),passes=act.some(p=>L[p][1]);
  $('ft').textContent=passes?'Buts et passes':'Nos buteurs';
- $('fb').replaceChildren(...act.length?act.map(p=>{const[b,a]=L[p],t=el('span','',el('strong','',p)),s=document.createElement('span');t.append(el('small','',[b?pl(b,'but')+franc(d,p,b):'',a?pl(a,'passe'):''].filter(Boolean).join(', ')));s.className='bs';s.innerHTML=BALLON.repeat(b);const li=document.createElement('li');li.append(lien(p,[avatar(p),t,s]));return li}):[el('li','',el('span','x',nous?'La ligue ne donne pas les buteurs.':'Pas de but dans ce match.'))]);
+ $('fb').replaceChildren(...act.length?act.map(p=>{const[b,a]=L[p],t=el('span','',el('strong','',p)),s=document.createElement('span');t.append(el('small','',[b?pl(b,'but')+franc(d,p,b):'',a?pl(a,'passe'):''].filter(Boolean).join(', ')));s.className='bs';s.innerHTML=BALLON.repeat(b)+PIED.repeat(a);const li=document.createElement('li');li.append(lien(p,[avatar(p),t,s]));return li}):[el('li','',el('span','x',nous?'La ligue ne donne pas les buteurs.':'Pas de but dans ce match.'))]);
  const{n,rank}=tally(d),hm=closed()&&rank.length?rank.filter(p=>n[p]===n[rank[0]]):[];
  $('fq').textContent=`Présents (${tous.length})`;$('fp').replaceChildren(...tous.map(p=>{const li=document.createElement('li'),c=[avatar(p),el('span','nm',nm(p).nom)];if(hm.includes(p)){li.className='hm';c.push(el('small','','Homme du match'))}li.append(lien(p,c));return li}));
  $('fn').textContent=[act.length&&som<nous?`${pl(nous-som,'but')} sans buteur indiqué.`:'',F?.joueurs?.length?NOTRE[d]?"Buts et passes d'après l'équipe.":'':"D'après l'équipe. La ligue n'a pas encore publié la feuille de match."].filter(Boolean).join(' ')}
@@ -542,8 +545,9 @@ function adversaire(){const F=nosRes();$('fo').replaceChildren(...F.length?[past
 // ---- badges des joueurs, calculés à partir des fiches de match, des stats et des votes.
 // Un seul écusson par catégorie : il change de métal à chaque palier (bronze, argent, or, puis fond noir).
 const PAT='m0-6.200 5.900 4.300-2.250 6.900h-7.300l-2.250-6.900z',bal=(x,y,k)=>`<g transform="translate(${x} ${y}) scale(${k})"><circle r="16" fill="url(#MT)"/><path d="${PAT}M0-16l4.500 3-4.500 3.400-4.500-3.400zM15.200-5l-1.400 5.200-4.600-3.200 1.700-5.200zM9.400 13l-5.400.3 1.500-5.400h5.600zM-9.400 13l5.400.3-1.500-5.400h-5.600zM-15.200-5l1.400 5.200 4.600-3.200-1.700-5.200z" fill="#1c060a"/></g>`;
+const sou=(x,y,k)=>`<g transform="translate(${x} ${y}) scale(${k})"><path d="${SOULIER}${CRAMPONS}" fill="url(#MT)"/><path d="${LACETS}M7 23L10 14M11 23L13.500 16" stroke="#1c060a" stroke-width="1.500" stroke-linecap="round" fill="none"/></g>`;
 const ICONE={but:bal(50,45,1.25),
-passe:bal(33,51,.8)+'<path d="M40 32Q55 17 70 32l5-5 2.500 19-18.500-3 5-5Q54 28 45 37z" fill="url(#MT)"/>',
+passe:sou(22,18,1.680),
 hm:'<path d="M50 21l7.600 15.800 17.400 2.300-12.700 12 3.200 17.200L50 59.900l-15.500 8.400 3.200-17.200-12.700-12 17.400-2.300z" fill="url(#MT)"/>',
 match:'<path d="M38 25l-15 8 5 14 7-3v24h30V44l7 3 5-14-15-8q-4 7-12 7t-12-7z" fill="url(#MT)"/><path d="M41 40h18v5l-8 17h-7l7.500-16H41z" fill="#1c060a" opacity="0"/>',
 victoire:'<path d="M35 24h30v5h10q0 17-13 19-3 6-9 7.500V61h8v6H39v-6h8v-5.500q-6-1.500-9-7.500-13-2-13-19h10zm-5 10q1 6 6 8-1-4-1-8zm40 0h-5q0 4-1 8 5-2 6-8z" fill="url(#MT)" fill-rule="evenodd"/>',
@@ -552,7 +556,7 @@ triple:bal(50,31,.72)+bal(36,55,.72)+bal(64,55,.72),double:bal(37,45,.85)+bal(64
 complet:'<path d="M29 26h6v-5h6v5h18v-5h6v5h6v42H29zm5 13v24h32V39z" fill="url(#MT)" fill-rule="evenodd"/><path d="M39.500 50.500l3.500-3.500 5 5 9.500-9.500 3.500 3.500-13 13z" fill="url(#MT)"/>',
 cage:'<path d="M22 66V24h56v42h-6V30H28v36z" fill="url(#MT)"/><path d="M36 30v34M44 30v34M52 30v34M60 30v34M66 30v34M28 38h44M28 46h44M28 54h44M28 62h44" stroke="url(#MT)" stroke-width="1.600" fill="none"/>',
 franc:bal(67,35,.8)+'<path d="M24 40Q36 18 51 25" stroke="url(#MT)" stroke-width="4" stroke-dasharray="6 4" fill="none"/><path d="M24 68V55q0-4 4-4h6q4 0 4 4v13zM41 68V55q0-4 4-4h6q4 0 4 4v13zM58 68V55q0-4 4-4h6q4 0 4 4v13z" fill="url(#MT)"/><circle cx="31" cy="45" r="4.500" fill="url(#MT)"/><circle cx="48" cy="45" r="4.500" fill="url(#MT)"/>',
-butpasse:bal(38,48,.95)+'<path d="M58 24h7v9h9v7h-9v9h-7v-9h-9v-7h9z" fill="url(#MT)"/>'};
+butpasse:bal(36,34,.85)+sou(38,38,1.15)};
 // t : métal ; k : dessin ; c : chiffre du bandeau
 function ecusson({t,k,c,top},no){const M=t==='noir'?'or':t,f='M50 3 92 14v44c0 26-19 41-42 53C27 99 8 84 8 58V14z',rg=k==='rang',b=!rg&&c>1,lit=rg?`<text x="50" y="58" text-anchor="middle" font-size="50" font-weight="900" fill="url(#MT)">${c}</text><path d="M24 28q-7 21 9 37M76 28q7 21-9 37" stroke="url(#MT)" stroke-width="5" stroke-dasharray="8 3" fill="none"/><g transform="translate(${top==='but'?'26 54':'24 52'}) scale(${top==='but'?.48:.54})">${ICONE[top]}</g>`:b?ICONE[k]:`<g transform="translate(-4 5) scale(1.08)">${ICONE[k]}</g>`;
  const h=`<path d="${f}" fill="url(#MT)"/><path d="M50 9.500 86 19v39c0 22-16 35-36 46C30 93 14 80 14 58V19z" fill="${no?'#22060c':t==='noir'?'url(#em-n)':t==='bronze'?'url(#em-b)':'url(#em-r)'}"/><path d="M14 19 50 9.500 86 19v9Q48 30 14 62z" fill="#fff" opacity="${no?0:.1}"/>${lit}${!b?'':`<path d="M3 73h94l-6 10.500 6 10.500H3l6-10.500z" fill="url(#MT)"/><text x="50" y="91" text-anchor="middle" font-size="24" font-weight="900" fill="#2a060c">${c}</text>`}`;
@@ -646,7 +650,7 @@ function parcours(p){const el=(t,c,...x)=>{const e=document.createElement(t);if(
  const L=[...order].reverse().map(i=>{const v=srv(i),m=mk(i),h=v.hs??m.hs,a=v.as??m.as,f=feuille(day(i))[p];if(h===''||a===''||!f)return null;
   const nous=+(m.h===J?h:a),eux=+(m.h===J?a:h),k=nous>eux?0:nous<eux?2:1,{n,rank}=tally(day(i)),q=n[p]||0,hm=Date.now()>=shut(i)&&q&&q===n[rank[0]],ac=el('span','ac');
   if(f[0]){const s=el('span','');s.innerHTML=BALLON.repeat(f[0]);s.setAttribute('role','img');s.setAttribute('aria-label',pl(f[0],'but'));ac.append(s)}
-  if(f[1])ac.append(el('span','',pl(f[1],'passe')));if(hm)ac.append(el('span','ti','Homme du match'));if(q)ac.append(el('span','',pl(q,'vote')));
+  if(f[1]){const s=el('span','');s.innerHTML=PIED.repeat(f[1]);s.setAttribute('role','img');s.setAttribute('aria-label',pl(f[1],'passe'));ac.append(s)}if(hm)ac.append(el('span','ti','Homme du match'));if(q)ac.append(el('span','',pl(q,'vote')));
   const pa=el('i','vnd'[k],'VND'[k]);pa.setAttribute('aria-hidden','true');const b=el('button','',el('span','da',matches[i][0].replace(/ \d{4}$/,'')),el('span','fo',pa),el('span','',el('strong','',m.h===J?m.a:m.h),el('small','',`${['Victoire','Nulle','Défaite'][k]} ${nous}\u00a0–\u00a0${eux}`)),ac);
   b.type='button';b.onclick=()=>{goto(i);addEventListener('hashchange',()=>$('fi').scrollIntoView(),{once:true});location.hash=''};return el('li','',b)}).filter(Boolean);
  $('pas').hidden=!L.length;$('pah').textContent=`Ses matchs (${L.length})`;$('pa').replaceChildren(...L)}
