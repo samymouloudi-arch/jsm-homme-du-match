@@ -163,9 +163,10 @@ p{margin:0}[hidden]{display:none!important}
 .av{display:block;flex:none;width:64px;aspect-ratio:1;border-radius:8px;overflow:hidden;background:#fbf4e6 50% 13%/205% auto no-repeat}.av canvas{display:block;width:100%}
 #fp{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:16px 12px}#fp .av{width:100%}#fp span.nm{display:block;text-align:center;font:700 20px/1.1 "Saira Extra Condensed",Impact,sans-serif;margin-top:7px}
 #fp .hm .av{box-shadow:0 0 0 4px var(--gold)}#fp .hm small{display:block;text-align:center;font-size:14px;line-height:1.2;color:var(--mut)}#fn{color:var(--mut);font-size:15px;margin-top:18px}#fn:empty{display:none}
+#fg2{margin-top:32px}#fe{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px 28px}#fe li{display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;align-items:center}#fe small{font-size:15px;color:var(--mut)}@media(max-width:600px){#fe{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px}#fe li{grid-template-columns:48px minmax(0,1fr);gap:10px}#fe small{font-size:14px}}#fe svg{filter:drop-shadow(0 3px 5px #0004)}
 @media(max-width:760px){#fg{grid-template-columns:minmax(0,1fr)}}
 </style>
-<section id="fi" class="band" hidden><h2>La fiche du match</h2><div id="fg"><div><h3 id="ft">Nos buteurs</h3><ul id="fb"></ul></div><div><h3 id="fq"></h3><ul id="fp"></ul></div></div><p id="fn"></p></section>
+<section id="fi" class="band" hidden><h2>La fiche du match</h2><div id="fg"><div><h3 id="ft">Nos buteurs</h3><ul id="fb"></ul></div><div><h3 id="fq"></h3><ul id="fp"></ul></div></div><p id="fn"></p><div id="fg2"><h3>Badges gagnés</h3><ul id="fe" class="bg"></ul></div></section>
 <section id="pal2" class="band"><header><h2>Le plus souvent homme du match</h2><p id="pn"></p></header>
 <ol id="pod"></ol><ol id="pl"></ol><p id="pe">Le classement commence dès le premier vote. Utilise les flèches en haut pour voter aussi pour les matchs passés.</p></section>
 <style>
@@ -217,6 +218,11 @@ p{margin:0}[hidden]{display:none!important}
 #nb ol .or{--c:linear-gradient(160deg,#ffd84d,#e2a30b 50%,#a86f00)}#nb ol .argent{--c:linear-gradient(160deg,#c9d0d7,#8f99a3 50%,#5f6973)}#nb ol .bronze{--c:linear-gradient(160deg,#e39a5c,#b4672b 50%,#77390f)}
 #nb ol i{background:var(--c);-webkit-background-clip:text;background-clip:text;color:transparent;padding-block:.06em;margin-block:-.06em}
 #nb ol .l{border-bottom:5px solid;border-image:var(--c) 1}#nb .l small{white-space:nowrap}
+.duo{grid-column:1/-1;margin-top:14px}.duo>p{color:var(--mut);font-size:15px}.duo .dg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px clamp(28px,5vw,64px);align-items:start}
+.duo .a{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:end;padding-top:14px}#nb .duo .l{grid-template-columns:auto minmax(0,1fr) auto}#nb .duo .l small{white-space:normal}
+.duo .du2{display:flex;align-items:end}#nb .duo .du2 .ph{flex:none;width:98px}#nb .duo .du2 .ph+.ph{margin-left:-26px}
+#nb .duo ul .a{grid-template-columns:22px auto minmax(0,1fr) auto;align-items:center;min-height:52px;padding:4px 4px 0 0;border-bottom:1px solid light-dark(#e6cac8,#54212d)}#nb .duo ul .du2 .ph{width:54px;height:44px!important}#nb .duo ul .du2 .ph+.ph{margin-left:-12px}#nb .duo ul .d{padding-bottom:4px}#nb .duo ul{margin-top:14px}
+@media(max-width:960px){.duo .dg{grid-template-columns:minmax(0,1fr)}}@media(max-width:420px){#nb .duo .l .ph{width:78px}#nb .duo .l .ph+.ph{margin-left:-24px}#nb .duo .l strong{font-size:24px}}
 @media(max-width:960px){#nb ul{max-width:460px}#nb{grid-template-columns:minmax(0,1fr);gap:34px}#nb ol{max-width:460px}}
 </style>
 <section id="nos" class="band"><h2>Nos meilleurs joueurs</h2><p>À égalité, celui qui a joué le moins de matchs passe devant.</p><div id="nb"></div></section>
@@ -339,6 +345,8 @@ let FICHES={};
 const NOTRE={20261221:{'Gabriel Lauture':[3,0],'Laurent Dulyx':[1,1],'Midrar Mehalli':[1,2],'Vicken Sarkissian':[0,0],'Ryan Zidane':[0,1],'Enzo Scatolin':[0,0],'Samy Mouloudi':[0,0],'Elias Zidane':[0,0],'Toups':[0,0]}};
 // buts sur coup franc, donnés par l'équipe : {jour: {nom: nombre}}
 const FRANCS={20261221:{'Midrar Mehalli':1}};
+// passes décisives connues : {jour: [[passeur, buteur, nombre]]}. Donné par l'équipe, la ligue ne le publie pas.
+const PASSES={20261221:[['Midrar Mehalli','Gabriel Lauture',2],['Laurent Dulyx','Gabriel Lauture',1],['Ryan Zidane','Laurent Dulyx',1]]};
 const BALLON='<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="#fff" stroke="#2a070c" stroke-width="2"/><path fill="#2a070c" d="m16 10 5.7 4.1-2.2 6.7h-7l-2.2-6.7zM16 2.5l4 2.6-4 2.8-4-2.8zM3.2 12.3l4.100.9.5 4.800L4 20.300zM28.800 12.300l-4.100.9-.5 4.800 3.800 2.300zM8.500 27.200 10 23l4.500 1 .3 4.800zM23.500 27.200 22 23l-4.500 1-.3 4.800z"/></svg>';
 // soulier : une passe. Même tracé dans les listes et sur les badges
 const SOULIER='M4.500 6.500Q9 9 14 5.500L17.500 11.500Q20.500 15 25 16Q30.500 17.200 30.500 21.500V23.500H3.500Q2 15 4.500 6.500z',CRAMPONS='M5 25h4.500l-.8 4h-2.900zM11.500 25H16l-.8 4h-2.900zM20 25h4.500l-.8 4h-2.900zM26 25h4l-1 4h-2.200z',LACETS='M14.200 11.800l4-2.200M16.500 14.800l3.500-2.800M19.500 17l2.700-3.200';
@@ -357,7 +365,8 @@ function fiche(){const d=day(mi),F=FICHES[d],m=M(),fini=m.hs!==''&&m.as!=='',L=f
  $('fb').replaceChildren(...act.length?act.map(p=>{const[b,a]=L[p],t=el('span','',el('strong','',p)),s=document.createElement('span');t.append(el('small','',[b?pl(b,'but')+franc(d,p,b):'',a?pl(a,'passe'):''].filter(Boolean).join(', ')));s.className='bs';s.innerHTML=BALLON.repeat(b)+PIED.repeat(a);const li=document.createElement('li');li.append(lien(p,[avatar(p),t,s]));return li}):[el('li','',el('span','x',nous?'La ligue ne donne pas les buteurs.':'Pas de but dans ce match.'))]);
  const{n,rank}=tally(d),hm=closed()&&rank.length?rank.filter(p=>n[p]===n[rank[0]]):[];
  $('fq').textContent=`Présents (${tous.length})`;$('fp').replaceChildren(...tous.map(p=>{const li=document.createElement('li'),c=[avatar(p),el('span','nm',nm(p).nom)];if(hm.includes(p)){li.className='hm';c.push(el('small','','Homme du match'))}li.append(lien(p,c));return li}));
- $('fn').textContent=[act.length&&som<nous?`${pl(nous-som,'but')} sans buteur indiqué.`:'',F?.joueurs?.length?NOTRE[d]?"Buts et passes d'après l'équipe.":'':"D'après l'équipe. La ligue n'a pas encore publié la feuille de match."].filter(Boolean).join(' ')}
+ $('fn').textContent=[act.length&&som<nous?`${pl(nous-som,'but')} sans buteur indiqué.`:'',F?.joueurs?.length?NOTRE[d]?"Buts et passes d'après l'équipe.":'':"D'après l'équipe. La ligue n'a pas encore publié la feuille de match."].filter(Boolean).join(' ');
+ const G=gagnes(d);$('fg2').hidden=!G.length;$('fe').replaceChildren(...G.map(({b,qui})=>{const li=el('li','',ecusson(b)),t=el('div','',el('strong','',b.nom)),L=qui.map(p=>nm(p).nom);t.append(el('small','',L.length===tous.length&&L.length>1?'Tous les présents':L.length>1?L.slice(0,-1).join(', ')+' et '+L.at(-1):L[0]));li.append(t);return li}))}
 const CARTE={'Midrar Mehalli':'midrar-2','Elias Zidane':'elias-2','Ryan Zidane':'ryan-2','Gabriel Lauture':'gabriel','Jonathan Venne':'jonathan-2','Laurent Dulyx':'laurent','Yanis Mouazer':'yanis','Zaki Mouloudi':'zaki','Simoh Mehalli':'simoh','Samy Mouloudi':'samy','Toups':'toups','Vicken Sarkissian':'vicken'};for(const p in CARTE)CARTE[p]=`cartes/${CARTE[p]}.webp`;
 const GAGNANT=CARTE;
 // affiches montrées en entier (nom écrit en bas) : [couleur du fond, couleur du titre]
@@ -561,16 +570,22 @@ butpasse:bal(36,34,.85)+sou(38,38,1.15)};
 function ecusson({t,k,c,top},no){const M=t==='noir'?'or':t,f='M50 3 92 14v44c0 26-19 41-42 53C27 99 8 84 8 58V14z',rg=k==='rang',b=!rg&&c>1,lit=rg?`<text x="50" y="58" text-anchor="middle" font-size="50" font-weight="900" fill="url(#MT)">${c}</text><path d="M24 28q-7 21 9 37M76 28q7 21-9 37" stroke="url(#MT)" stroke-width="5" stroke-dasharray="8 3" fill="none"/><g transform="translate(${top==='but'?'26 54':'24 52'}) scale(${top==='but'?.48:.54})">${ICONE[top]}</g>`:b?ICONE[k]:`<g transform="translate(-4 5) scale(1.08)">${ICONE[k]}</g>`;
  const h=`<path d="${f}" fill="url(#MT)"/><path d="M50 9.500 86 19v39c0 22-16 35-36 46C30 93 14 80 14 58V19z" fill="${no?'#22060c':t==='noir'?'url(#em-n)':t==='bronze'?'url(#em-b)':'url(#em-r)'}"/><path d="M14 19 50 9.500 86 19v9Q48 30 14 62z" fill="#fff" opacity="${no?0:.1}"/>${lit}${!b?'':`<path d="M3 73h94l-6 10.500 6 10.500H3l6-10.500z" fill="url(#MT)"/><text x="50" y="91" text-anchor="middle" font-size="24" font-weight="900" fill="#2a060c">${c}</text>`}`;
  const v=document.createElement('span');v.innerHTML=`<svg viewBox="0 0 100 114" aria-hidden="true" style="font-family:'Saira Extra Condensed',Impact,sans-serif">${no?h.replaceAll('url(#MT)','#a98289'):h.replaceAll('url(#MT)',`url(#mt-${M})`)}</svg>`;return v.firstChild}
-function badges(p){const v=TEAM[p]||[0,0,0],tot=vif().R.find(r=>r[0]===J)?.[1]||0,H=[];
- for(const i of order){const f=feuille(day(i))[p],s=srv(i),m=mk(i),h=s.hs??m.hs,a=s.as??m.as,{n,rank}=tally(day(i)),hm=Date.now()>=shut(i)&&rank.length&&n[p]===n[rank[0]];if(h===''||a===''||!f&&!hm)continue;
-  const nous=+(m.h===J?h:a),eux=+(m.h===J?a:h);H.push({j:day(i),d:matches[i][0].replace(/ \d{4}$/,''),c:m.h===J?m.a:m.h,f:f||[0,0],la:!!f,v:!!f&&nous>eux,z:!!f&&p===GK&&!eux,hm})}
- let n=0,best=0;const S=[];for(const x of H.filter(x=>x.la)){n=x.f[0]?n+1:0;best=Math.max(best,n);S.push([x,best])}
- const quand=(g,o)=>{let c=0;for(const x of H){c+=g(x);if(c>=o)return'Le '+x.d}return''},T3=['bronze','argent','or','noir'];
- // [dessin, total, date du palier, paliers, noms, unité, premier métal]
- const fam=[...p===GK?[['cage',H.filter(x=>x.z).length,o=>quand(x=>+x.z,o),[1,3,5],['Premier match sans but encaissé'],'cage',1]]:[],['but',v[1],o=>quand(x=>x.f[0],o),[1,3,5,10,15],['Premier but'],'but',0],['passe',v[2],o=>quand(x=>x.f[1],o),[1,3,5,10,15],['Première passe'],'passe',0],
-  ['hm',H.filter(x=>x.hm).length,o=>quand(x=>+x.hm,o),[1,3,5],['Homme du match'],'fois homme du match',1],['match',v[0],o=>quand(x=>+x.la,o),[1,5,10,15],['Premier match'],'match',0],
-  ['victoire',H.filter(x=>x.v).length,o=>quand(x=>+x.v,o),[1,3,5,8],['Première victoire'],'victoire',0],['suite',best,o=>'Le '+S.find(x=>x[1]>=o)?.[0].d,[2,3,5],[],'suite',1]];
- const nom=(N,o,k,u)=>N[k]||(u==='suite'?`Buteur ${o} matchs de suite`:u==='cage'?`${o} matchs sans but encaissé`:`${o} ${u}${u.endsWith('s')||u.startsWith('fois')?'':'s'}`);
+// tous les matchs joués par p, du plus ancien au plus récent
+function hist(p){const H=[];for(const i of order){const f=feuille(day(i))[p],s=srv(i),m=mk(i),h=s.hs??m.hs,a=s.as??m.as,{n,rank}=tally(day(i)),hm=Date.now()>=shut(i)&&rank.length&&n[p]===n[rank[0]];if(h===''||a===''||!f&&!hm)continue;
+  const nous=+(m.h===J?h:a),eux=+(m.h===J?a:h);H.push({j:day(i),d:matches[i][0].replace(/ \d{4}$/,''),c:m.h===J?m.a:m.h,f:f||[0,0],la:!!f,v:!!f&&nous>eux,z:!!f&&p===GK&&!eux,hm})}return H}
+const T3=['bronze','argent','or','noir'],RM={noir:0,or:1,argent:2,bronze:3},som=g=>H=>H.reduce((n,x)=>n+Number(g(x)),0),serie=H=>{let n=0,b=0;for(const x of H)if(x.la){n=x.f[0]?n+1:0;b=Math.max(b,n)}return[b,n]};
+// [dessin, compte, paliers, noms, unité, premier métal]
+const FAMS=[['cage',som(x=>x.z),[1,3,5],['Premier match sans but encaissé'],'cage',1],['but',som(x=>x.f[0]),[1,3,5,10,15],['Premier but'],'but',0],['passe',som(x=>x.f[1]),[1,3,5,10,15],['Première passe'],'passe',0],
+ ['hm',som(x=>x.hm),[1,3,5],['Homme du match'],'fois homme du match',1],['match',som(x=>x.la),[1,5,10,15],['Premier match'],'match',0],['victoire',som(x=>x.v),[1,3,5,8],['Première victoire'],'victoire',0],['suite',H=>serie(H)[0],[2,3,5],[],'suite',1]];
+const nomBadge=(N,o,k,u)=>N[k]||(u==='suite'?`Buteur ${o} matchs de suite`:u==='cage'?`${o} matchs sans but encaissé`:`${o} ${u}${u.startsWith('fois')?'':'s'}`);
+// badges gagnés pendant un match, regroupés : [{badge, qui:[noms]}]
+function gagnes(d){const G={},add=(b,p)=>(G[b.nom]??={b,qui:[]}).qui.push(p);
+ for(const p of players){const H=hist(p),k=H.findIndex(x=>x.j===d);if(k<0)continue;const x=H[k],A=H.slice(0,k),B=H.slice(0,k+1);
+  if(x.f[0]>=3)add({k:'triple',t:'noir',c:'',nom:'Triplé'},p);if(x.f[0]===2)add({k:'double',t:'or',c:'',nom:'Doublé'},p);if(FRANCS[d]?.[p])add({k:'franc',t:'or',c:'',nom:'But sur coup franc'},p);if(x.f[0]&&x.f[1])add({k:'butpasse',t:'argent',c:'',nom:'But et passe'},p);
+  for(const[k,f,P,N,u,m0]of FAMS){const a=P.filter(o=>f(A)>=o).length,b=P.filter(o=>f(B)>=o).length;if(b>a)add({k,t:T3[Math.min(3,b-1+m0)],c:P[b-1],nom:nomBadge(N,P[b-1],b-1,u)},p)}}
+ return Object.values(G).sort((a,b)=>RM[a.b.t]-RM[b.b.t]||a.qui.length-b.qui.length)}
+function badges(p){const v=TEAM[p]||[0,0,0],tot=vif().R.find(r=>r[0]===J)?.[1]||0,H=hist(p),n=serie(H)[1],nom=nomBadge;
+ const fam=FAMS.filter(([k])=>k!=='cage'||p===GK).map(([k,f,P,N,u,m0])=>[k,({but:v[1],passe:v[2],match:v[0]})[k]??f(H),o=>{const i=H.findIndex((_,i)=>f(H.slice(0,i+1))>=o);return i<0?'':'Le '+H[i].d},P,N,u,m0]);
  const eus=[],next=[];for(const[k,val,q,P,N,u,m0]of fam){const j=P.filter(o=>val>=o).length,me=x=>T3[Math.min(3,x+m0)];if(j)eus.push({k,t:me(j-1),c:P[j-1],nom:nom(N,P[j-1],j-1,u),s:q(P[j-1])});if(j<P.length&&TEAM[p])next.push({k,t:me(j),c:P[j],nom:nom(N,P[j],j,u),val:k==='suite'?Math.min(n,P[j]):val,o:P[j]})}
  const J3=H.filter(x=>x.f[0]>=3),nt=Math.max(J3.length,TRIPLES[p]||0),J2=H.filter(x=>x.f[0]===2),BP=H.filter(x=>x.f[0]&&x.f[1]),sp=[],der=L=>L.length?`Contre ${L[L.length-1].c}`:'';
  if(nt)sp.push({k:'triple',t:'noir',c:nt>1?nt:'',nom:nt>1?`${nt} triplés`:'Triplé',s:der(J3)});
@@ -579,7 +594,7 @@ function badges(p){const v=TEAM[p]||[0,0,0],tot=vif().R.find(r=>r[0]===J)?.[1]||
  const CF=H.filter(x=>FRANCS[x.j]?.[p]),nf=CF.reduce((n,x)=>n+FRANCS[x.j][p],0);if(nf)sp.push({k:'franc',t:'or',c:nf>1?nf:'',nom:nf>1?`${nf} buts sur coup franc`:'But sur coup franc',s:der(CF)});
  if(BP.length)sp.push({k:'butpasse',t:'argent',c:BP.length>1?BP.length:'',nom:'But et passe',s:der(BP)});
  if(tot>=3&&v[0]>=tot)sp.push({k:'complet',t:'or',c:'',nom:'Présent à tous les matchs',s:`${v[0]} sur ${tot}`});
- const R={noir:0,or:1,argent:2,bronze:3};return{eus:[...sp,...eus].sort((a,b)=>R[a.t]-R[b.t]),next:next.sort((a,b)=>(b.k==='cage')-(a.k==='cage')||b.val/b.o-a.val/a.o).slice(0,4)}}
+ return{eus:[...sp,...eus].sort((a,b)=>RM[a.t]-RM[b.t]),next:next.sort((a,b)=>(b.k==='cage')-(a.k==='cage')||b.val/b.o-a.val/a.o).slice(0,4)}}
 function medailles(p){const{eus,next}=badges(p),el=(t,c,...x)=>{const e=document.createElement(t);if(c)e.className=c;e.append(...x);return e};
  $('bh').textContent=eus.length?`Ses badges (${eus.length})`:'Ses badges';$('be').hidden=!eus.length;$('b3').hidden=!next.length;
  $('be').replaceChildren(...eus.map(x=>el('li','',ecusson(x),el('strong','',x.nom),...x.s?[el('small','',x.s)]:[])));
@@ -593,6 +608,10 @@ function totaux(){const ok=LIGUE&&Object.keys(FICHES).length,T={};for(const p of
  for(const p of players)TEAM[p]=T[p];for(const p in rows)rows[p].querySelector('small').textContent=ligneStats(p)}
 const classer=f=>players.filter(p=>TEAM[p]&&f(TEAM[p])>0).sort((a,b)=>f(TEAM[b])-f(TEAM[a])||TEAM[a][0]-TEAM[b][0]||TEAM[b][1]+TEAM[b][2]-TEAM[a][1]-TEAM[a][2]);
 const METAL=['or','argent','bronze'];
+// duos : buts où l'un a servi l'autre. S'il n'y a qu'un buteur dans un match, les passes sont forcément pour lui.
+function duos(){const D={};for(const i of order){const d=day(i),L=feuille(d);let P=PASSES[d];if(!P){const B=Object.keys(L).filter(p=>L[p][0]);P=B.length===1?Object.keys(L).filter(p=>L[p][1]&&p!==B[0]).map(p=>[p,B[0],L[p][1]]):[]}
+  for(const[a,b,n]of P){const k=[a,b].sort().join('|'),o=D[k]??={n:0,s:{}};o.n+=n;o.s[a+'|'+b]=(o.s[a+'|'+b]||0)+n}}
+ return Object.values(D).map(o=>({n:o.n,sens:Object.entries(o.s).sort((a,b)=>b[1]-a[1]).map(([k,n])=>[...k.split('|'),n])})).sort((a,b)=>b.n-a.n)}
 // moyenne par match : « 0,67 par match », vide si le total est à zéro
 const parMatch=(n,m)=>n&&m?`${(n/m).toLocaleString('fr-CA',{maximumFractionDigits:2})}\u00a0par match`:'';
 function meilleurs(){const pl=(n,a)=>`${n} ${a}${n>1?'s':''}`;
@@ -604,7 +623,12 @@ function meilleurs(){const pl=(n,a)=>`${n} ${a}${n>1?'s':''}`;
   const n=Math.min(3,L.length),box=el('div','',el('h3','',t));
   box.append(el('ol','',...L.slice(0,n).map((p,k)=>{const v=TEAM[p];return el('li',METAL[k],lien(p,el('i','',k+1+''),el('span','l',img(p),el('span','d',el('strong','',...p.includes(' ')?[p.split(' ')[0],el('br'),p.slice(p.indexOf(' ')+1)]:[p]),el('small','',u?parMatch(val(p),v[0]):`${pl(v[1],'but')}, ${pl(v[2],'passe')}`)),tot(p))))})),
    el('ul','',...L.slice(n).map((p,k)=>el('li','',lien(p,el('i','',n+k+1+''),img(p),el('strong','',p),tot(p))))));
-  if(!L.length)box.append(el('p','','Personne pour le moment.'));return box}))}
+  if(!L.length)box.append(el('p','','Personne pour le moment.'));return box}));
+ const el=(t,c,...k)=>{const e=document.createElement(t);if(c)e.className=c;e.append(...k);return e},D=duos();if(!D.length)return;
+ const ph=p=>{let im;if(PHOTO[p]){im=new Image;im.src=PHOTO[p];im.alt=''}else{im=document.createElement('canvas');im.width=im.height=240;im.getContext('2d').drawImage(shirt(p),0,0,240,240)}return el('span','ph',im)};
+ const carte=(x,big)=>{const[a,b]=x.sens[0],P=x.sens.map(([a,b,n])=>`${nm(a).nom} pour ${nm(b).nom}${n>1?`, ${n} fois`:''}`).join(', '),r=1+D.filter(y=>y.n>x.n).length,t=el('b','',x.n+'');t.setAttribute('aria-label',pl(x.n,'but'));
+  const d=el('span','d',el('strong','',`${nm(b).nom} et ${nm(a).nom}`),el('small','',P)),i=el('i','',r+''),duo=el('span','du2',ph(b),ph(a));return el('li',big?'or':'',el('div','a',i,...big?[el('span','l',duo,d,t)]:[duo,d,t]))};
+ const n=D.filter(x=>x.n===D[0].n).length===1?1:0;$('nb').append(el('div','duo',el('h3','','Meilleurs duos'),el('p','','Les buts où l\u2019un a servi l\u2019autre.'),el('div','dg',...n?[el('ol','',carte(D[0],true))]:[],el('ul','',...D.slice(n).map(x=>carte(x))))))}
 // ---- menu défilant des matchs
 let shown=null;const tiles={};
 function menu(){const nx=order.find(i=>opens(i)>Date.now());
